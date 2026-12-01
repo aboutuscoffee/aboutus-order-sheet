@@ -453,3 +453,13 @@ body { background: #eeece8; }
 /* 入力フォーム: 項目名のある欄は縦1列に並べ、入力欄の幅をそろえる */
 #osf-app .osf-form-row label { flex-shrink: 0; width: 92px; }
 #osf-app .osf-form-grid:has(> .osf-form-row) { grid-template-columns: 1fr; gap: 0; }
+
+/* 単位の選択: 「在庫」の枠（左側）の左端に合わせて開き、画面からはみ出さない大きさにする */
+#osf-app .osf-unit-pop { left: 0; right: auto; width: 232px; max-width: calc(100vw - 48px); padding: 8px; border-radius: 10px; scroll-margin: 70px 0 calc(var(--nav-h) + 84px + env(safe-area-inset-bottom)); }
+#osf-app .osf-unit-title { margin-bottom: 5px; font-size: 12px; }
+#osf-app .osf-unit-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+#osf-app .osf-unit-chip { height: 34px; padding: 0; font-size: 12px; white-space: nowrap; border-radius: 6px; }
+#osf-app .osf-unit-free { margin-top: 6px; gap: 4px; }
+#osf-app .osf-unit-free input { height: 36px; padding: 4px 8px; }
+#osf-app .osf-unit-free .osf-mini-btn { flex-shrink: 0; min-height: 36px; padding: 0 12px; }
+#osf-app .osf-unit-clear { margin-top: 6px; font-size: 12px; }

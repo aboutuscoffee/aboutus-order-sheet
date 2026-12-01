@@ -8,9 +8,12 @@ export default function UnitPicker({ value, onChange, label }) {
   const [open, setOpen] = useState(false);
   const [free, setFree] = useState('');
   const ref = useRef(null);
+  const popRef = useRef(null);
 
   useEffect(() => {
     if (!open) return undefined;
+    // 画面の下のほうで開いたとき、合計バーや下のメニューに隠れないよう、見える位置まで送る
+    popRef.current?.scrollIntoView({ block: 'nearest' });
     const close = (e) => {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     };
@@ -31,7 +34,7 @@ export default function UnitPicker({ value, onChange, label }) {
         <i>▾</i>
       </button>
       {open && (
-        <div className="osf-unit-pop">
+        <div className="osf-unit-pop" ref={popRef}>
           <div className="osf-unit-title">{label}の単位</div>
           <div className="osf-unit-chips">
             {PRESETS.map((u) => (
