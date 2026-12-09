@@ -463,3 +463,54 @@ body { background: #eeece8; }
 #osf-app .osf-unit-free input { height: 36px; padding: 4px 8px; }
 #osf-app .osf-unit-free .osf-mini-btn { flex-shrink: 0; min-height: 36px; padding: 0 12px; }
 #osf-app .osf-unit-clear { margin-top: 6px; font-size: 12px; }
+
+/* ===== 商品の枠を縦に詰める（一目で見分けやすく。2026-12-09） ===== */
+#osf-app .osf-rows .osf-ir { margin: 0 10px 7px; padding: 8px 11px 9px; border-radius: 10px; }
+#osf-app .osf-ir-name { font-size: 16px; }
+#osf-app .osf-ir-sub { margin-top: 0; font-size: 12.5px; line-height: 1.35; }
+#osf-app .osf-check-input { width: 22px; height: 22px; }
+#osf-app .osf-ir-split { margin-top: 6px; gap: 8px; }
+#osf-app .osf-ir-half { height: 38px; padding: 0 9px; border-radius: 7px; }
+#osf-app .osf-ir-half small { font-size: 12px; }
+#osf-app .osf-num { height: 32px; font-size: 21px; }
+#osf-app .osf-unit-btn, #osf-app .osf-unit-fixed { font-size: 13px; }
+#osf-app .osf-incoming { margin-top: 5px; font-size: 12.5px; }
+#osf-app .osf-usage, #osf-app .osf-rows .osf-reorder-badge { line-height: 1.5; }
+#osf-app .osf-rows > div > .osf-group-head { padding: 11px 16px 7px; }
+#osf-app .osf-rows > div > div > .osf-group-head { margin-bottom: 7px; padding: 9px 12px; }
+
+/* ===== 設定: 開閉・検索・ドロップダウン ===== */
+#osf-app .osf-set-top { margin: 4px 10px 8px; }
+#osf-app .osf-set-switch { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-soft); }
+#osf-app .osf-set-switch select { flex: 1; height: 42px; font-size: 16px; color: var(--ink); background: #fff; }
+#osf-app .osf-set-filter { margin: 0 10px 10px; display: grid; gap: 8px; }
+#osf-app .osf-search { height: 42px; padding: 0 12px; background: #fff; }
+#osf-app .osf-set-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#osf-app .osf-set-selects select { height: 40px; background: #fff; min-width: 0; }
+#osf-app .osf-set-count { font-size: 13px; color: var(--ink-soft); }
+#osf-app select { height: 40px; background: #fff; }
+#osf-app .osf-fold { padding: 0; }
+#osf-app .osf-fold-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; background: transparent; text-align: left; color: var(--ink); }
+#osf-app .osf-fold-main { flex: 1; min-width: 0; display: block; }
+#osf-app .osf-fold-title { display: block; font-size: 16px; }
+#osf-app .osf-fold-sum { display: block; margin-top: 1px; font-size: 12.5px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#osf-app .osf-fold-caret { font-size: 18px; line-height: 1; padding: 0 2px; }
+#osf-app .osf-fold.open .osf-fold-head { border-bottom: 1px solid var(--line); }
+#osf-app .osf-fold-body { padding: 10px 12px 12px; }
+#osf-app .osf-typing { flex: 1; min-width: 0; display: flex; gap: 6px; }
+#osf-app .osf-typing input { flex: 1; min-width: 0; }
+#osf-app .osf-typing .osf-mini-btn { flex-shrink: 0; }
+#osf-app .osf-add-wrap { margin: 4px 10px 12px; }
+#osf-app .osf-add-wrap .osf-add-box { margin-left: 0; margin-right: 0; }
+#osf-app .osf-add-toggle { width: 100%; height: 44px; border: 1px dashed var(--line-strong); border-radius: 10px; background: transparent; color: var(--ink); font-size: 14px; margin-bottom: 8px; }
+
+/* ===== 納品待ち: 折りたたみ ===== */
+#osf-app .osf-pending-title { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 4px 6px 8px; border: none; background: transparent; font-size: 15px; color: var(--ink); text-align: left; }
+#osf-app .osf-pending-all { font-size: 13px; color: var(--ink-soft); text-decoration: underline; }
+#osf-app .osf-pending-card { padding: 0; margin-bottom: 8px; }
+#osf-app .osf-pending-head { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0; padding: 11px 12px; border: none; background: transparent; text-align: left; color: var(--ink); }
+#osf-app .osf-pending-date { flex: 1; font-size: 12.5px; }
+#osf-app .osf-pending-rest { font-size: 13px; color: var(--warn); }
+#osf-app .osf-pending-caret { font-size: 18px; line-height: 1; }
+#osf-app .osf-pending-note { margin: 0 12px 4px; }
+#osf-app .osf-pending-row { padding: 8px 12px; }

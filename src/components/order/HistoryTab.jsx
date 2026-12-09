@@ -41,7 +41,7 @@ export default function HistoryTab({ history }) {
               <div className="osf-history-row" key={i}>
                 <span>
                   {it.name} × {it.order_qty}
-                  {it.unit || ''}
+                  {it.order_unit || ''}
                   {it.delivered ? '　✓納品済み' : ''}
                 </span>
                 <span>{yen(it.subtotal)}</span>

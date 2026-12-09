@@ -147,6 +147,7 @@ export async function completeOrder(supplier, orderedItems, note) {
   const snapshot = orderedItems.map((it) => ({
     name: it.name,
     unit: it.unit,
+    order_unit: it.order_unit ?? null, // 「×7本」のように、数量の後ろに出す発注の単位
     unit_price: it.unit_price,
     order_qty: it.order_qty,
     subtotal: it.unit_price * it.order_qty,
