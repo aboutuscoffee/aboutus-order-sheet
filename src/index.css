@@ -514,3 +514,6 @@ body { background: #eeece8; }
 #osf-app .osf-pending-caret { font-size: 18px; line-height: 1; }
 #osf-app .osf-pending-note { margin: 0 12px 4px; }
 #osf-app .osf-pending-row { padding: 8px 12px; }
+
+/* 見出しの「発注する品数」は、青い丸に数字だけ（要発注は商品の枠にだけ出す） */
+#osf-app .osf-group-ordering { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 6px; border-radius: 999px; background: #2f6fdb; color: #fff; font-size: 13px; line-height: 1; }

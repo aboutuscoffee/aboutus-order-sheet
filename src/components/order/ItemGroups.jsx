@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { isBelowReorderPoint } from '../../lib/format';
-
 // 折りたたみの開閉は端末ごとに記憶する。何も記憶がないグループは「閉じた状態」から始める
 const KEY = 'osf-expanded-groups';
 
@@ -46,17 +44,20 @@ export function splitByGroup(items) {
   return { plain, groups };
 }
 
-// 折りたたんでいても、要発注や発注数ありの商品を見落とさないよう、見出しに件数を出す
-export function GroupHeader({ group, expanded, onToggle, season }) {
-  const below = group.items.filter((it) => isBelowReorderPoint(it, season)).length;
+// 折りたたんでいても発注する商品を見落とさないよう、見出しに「発注する品数」を青い丸の数字で出す
+// （要発注の表示は、開いた中の商品の枠にだけ出す）
+export function GroupHeader({ group, expanded, onToggle }) {
   const ordering = group.items.filter((it) => (it.order_qty || 0) > 0).length;
   return (
     <button type="button" className="osf-group-head" onClick={onToggle} aria-expanded={expanded}>
       <span className="osf-group-caret">{expanded ? '−' : '＋'}</span>
       <span className="osf-group-name">{group.name}</span>
       <span className="osf-group-count">{group.items.length}品</span>
-      {below > 0 && <span className="osf-reorder-badge">要発注 {below}品</span>}
-      {ordering > 0 && <span className="osf-group-ordering">発注 {ordering}品</span>}
+      {ordering > 0 && (
+        <span className="osf-group-ordering" title={`発注 ${ordering}品`} aria-label={`発注 ${ordering}品`}>
+          {ordering}
+        </span>
+      )}
     </button>
   );
 }

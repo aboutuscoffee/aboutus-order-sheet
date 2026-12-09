@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { yen, formatShortDate, isBelowReorderPoint } from '../../lib/format';
+import { yen, formatShortDate } from '../../lib/format';
 import RequestDialog from './RequestDialog';
 import ItemRow from './ItemRow';
 import { GroupedRows, GroupHeader, useCollapsedSections } from './ItemGroups';
@@ -24,12 +24,11 @@ export default function SupplierCard({
   const [requesting, setRequesting] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const { subtotal, hasOrder, belowCount } = useMemo(() => {
+  const { subtotal, hasOrder } = useMemo(() => {
     const subtotal = items.reduce((sum, it) => sum + it.unit_price * (it.order_qty || 0), 0);
     const hasOrder = items.some((it) => (it.order_qty || 0) > 0);
-    const belowCount = items.filter((it) => isBelowReorderPoint(it, season)).length;
-    return { subtotal, hasOrder, belowCount };
-  }, [items, season]);
+    return { subtotal, hasOrder };
+  }, [items]);
 
   const threshold = supplier.free_shipping_threshold;
   const reached = threshold != null && subtotal >= threshold;
@@ -81,7 +80,6 @@ export default function SupplierCard({
             {lastOrder ? `前回発注 ${formatShortDate(lastOrder.ordered_at)}${lastOrder.note ? `　${lastOrder.note}` : ''}` : '前回発注 なし'}
           </div>
         </div>
-        {belowCount > 0 && <span className="osf-reorder-badge big">要発注 {belowCount}品</span>}
       </div>
 
       <div className="osf-rows">
@@ -89,7 +87,7 @@ export default function SupplierCard({
           const open = !collapsed[`${supplier.id}|${sec.id}`];
           return (
             <div key={sec.id}>
-              <GroupHeader group={{ name: sec.name, items: sec.items }} expanded={open} onToggle={() => toggleSection(`${supplier.id}|${sec.id}`)} season={season} />
+              <GroupHeader group={{ name: sec.name, items: sec.items }} expanded={open} onToggle={() => toggleSection(`${supplier.id}|${sec.id}`)} />
               {open && (
                 <GroupedRows items={sec.items} cardId={`supplier:${supplier.id}|${sec.id}`} season={season} renderRow={renderRowIn(sec.locationId)} />
               )}
