@@ -92,8 +92,9 @@ function SupplierList({ supplier, items, lastOrder, onCompleteOrder, onOpenApp, 
       ) : (
         <>
           <div className="osf-ol-sum">
+            <div className="osf-ol-sum-label">発注予定金額</div>
             <div>
-              <b>{ordered.length}</b>品　合計 <b>{yen(total)}</b>
+              <b className="osf-ol-sum-yen">{yen(total)}</b>　{ordered.length}品
             </div>
             {threshold != null && (
               <div className={'osf-ol-ship' + (total >= threshold ? ' reached' : '')}>
@@ -119,7 +120,7 @@ function SupplierList({ supplier, items, lastOrder, onCompleteOrder, onOpenApp, 
               </span>
             </label>
             <div className="osf-ol-check-row">
-              <span>発注表の予定</span>
+              <span>発注予定金額</span>
               <span>{yen(total)}</span>
             </div>
             {diff != null && (

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import LocationEditor from './LocationEditor';
 import { WEEKDAYS, checkDaysLabel, yen } from '../../lib/format';
+import { resetAndReload } from '../../lib/reset';
 
 function numOrNull(v) {
   return v === '' ? null : Number(v);
@@ -619,6 +620,15 @@ export default function SettingsTab({
           </AddToggle>
         </>
       )}
+
+      <div className="osf-reset-box">
+        <p>
+          タブが開かない・表示がおかしいときは、この端末に残っている表示の記憶とキャッシュを消して開き直してください。在庫や発注のデータは消えません。
+        </p>
+        <button className="osf-btn-sub" onClick={resetAndReload}>
+          キャッシュをクリアして開き直す
+        </button>
+      </div>
     </div>
   );
 }
