@@ -524,19 +524,19 @@ body { background: #eeece8; }
 #osf-app .osf-ir-half + .osf-ir-half .osf-num { font-size: 20px; }
 
 /* ===== 発注リスト（発注する人が一目で見るページ）===== */
-#osf-app .osf-body-list { padding-bottom: 40px; }
-#osf-app .osf-ol-head { padding: 12px 16px 8px; }
+#osf-app .osf-body-list { padding: 8px 22px 48px; max-width: 520px; margin: 0 auto; }
+#osf-app .osf-ol-head { padding: 12px 2px 10px; }
 #osf-app .osf-ol-supplier { margin: 0; font-size: 22px; }
 #osf-app .osf-ol-note { margin-top: 4px; padding: 6px 10px; background: #fff; border-left: 3px solid var(--warn); font-size: 14px; }
 #osf-app .osf-ol-meta { margin-top: 4px; font-size: 13px; color: var(--ink-soft); }
-#osf-app .osf-ol-empty { margin: 30px 16px; text-align: center; font-size: 15px; color: var(--ink-soft); line-height: 1.7; }
-#osf-app .osf-ol-sum { margin: 4px 10px 10px; padding: 10px 14px; background: var(--dark); color: #fff; border-radius: 12px; font-size: 15px; }
+#osf-app .osf-ol-empty { margin: 30px 0; text-align: center; font-size: 15px; color: var(--ink-soft); line-height: 1.7; }
+#osf-app .osf-ol-sum { margin: 4px 0 14px; padding: 10px 14px; background: var(--dark); color: #fff; border-radius: 12px; font-size: 15px; }
 #osf-app .osf-ol-sum b { font-size: 22px; }
 #osf-app .osf-ol-ship { margin-top: 2px; font-size: 13px; opacity: 0.85; }
 #osf-app .osf-ol-ship.reached { opacity: 1; }
 #osf-app .osf-ol-prog { margin-top: 2px; font-size: 13px; opacity: 0.85; }
 #osf-app .osf-ol-list { list-style: none; margin: 0; padding: 0; }
-#osf-app .osf-ol-row { margin: 0 10px 8px; background: #fff; border: 1px solid #dcd8d2; border-radius: 12px; }
+#osf-app .osf-ol-row { margin: 0 0 12px; background: #fff; border: 1px solid #dcd8d2; border-radius: 12px; }
 #osf-app .osf-ol-row.done { background: #f1efec; }
 #osf-app .osf-ol-row.done .osf-ol-name, #osf-app .osf-ol-row.done .osf-ol-qty { text-decoration: line-through; color: var(--ink-soft); }
 #osf-app .osf-ol-main { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 12px; border: none; background: transparent; text-align: left; color: var(--ink); }
@@ -551,12 +551,12 @@ body { background: #eeece8; }
 #osf-app .osf-ol-qty { text-align: right; white-space: nowrap; }
 #osf-app .osf-ol-qty b { font-size: 30px; line-height: 1; }
 #osf-app .osf-ol-qty small { margin-left: 3px; font-size: 14px; color: var(--ink-soft); }
-#osf-app .osf-ol-actions { display: flex; gap: 10px; margin: 14px 10px 0; }
+#osf-app .osf-ol-actions { display: flex; gap: 10px; margin: 18px 0 0; }
 #osf-app .osf-ol-btn { flex: 1; height: 46px; font-size: 15px; border-radius: 10px; }
 #osf-app .osf-ol-actions .osf-btn-sub { border-color: var(--dark); color: var(--dark); }
 #osf-app .osf-ol-actions .osf-btn-main { background: var(--dark); color: #fff; }
 #osf-app .osf-ol-suppliers { list-style: none; margin: 8px 0 0; padding: 0; }
-#osf-app .osf-ol-supplier-btn { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; width: calc(100% - 20px); margin: 0 10px 8px; padding: 14px; background: #fff; border: 1px solid #dcd8d2; border-radius: 12px; text-align: left; color: var(--ink); }
+#osf-app .osf-ol-supplier-btn { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; width: 100%; margin: 0 0 12px; padding: 14px; background: #fff; border: 1px solid #dcd8d2; border-radius: 12px; text-align: left; color: var(--ink); }
 #osf-app .osf-ol-supplier-name { font-size: 18px; }
 #osf-app .osf-ol-supplier-sum { font-size: 14px; color: var(--ink-soft); }
 #osf-app .osf-ol-go { font-size: 22px; line-height: 1; }
