@@ -23,8 +23,8 @@ body {
   --good-soft: #f0eeeb;
   --warn: #b8402c;
   --warn-soft: #faeeeb;
-  --serif: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", sans-serif;
-  font-family: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", sans-serif;
+  --serif: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Hiragino Kaku Gothic Pro", sans-serif;
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Hiragino Kaku Gothic Pro", sans-serif;
   color: var(--ink);
   background: var(--page);
   max-width: 640px;
@@ -367,7 +367,7 @@ body {
 
 /* ===== 書体: ヒラギノ丸ゴシックの細字（2026-11-27） =====
    太字は使わず、大きさと色で区別する。丸ゴシックはW4のみのため、擬似的な太字も止める */
-#osf-app, #osf-app * { font-weight: 400 !important; font-synthesis: none; }
+#osf-app, #osf-app * { font-weight: 300 !important; font-synthesis: none; }
 
 /* ===== 読みやすさ優先（2026-11-30、案B） =====
    スマホで見やすいように、文字を大きく濃く、字間を詰め、商品・記録を1件ずつ白い枠で区切る */
@@ -565,3 +565,24 @@ body { background: #eeece8; }
 
 /* 通常画面も左右に余白 */
 #osf-app .osf-body:not(.osf-body-list) { padding-left: 14px; padding-right: 14px; }
+
+/* 字体：ヒラギノ角ゴ細字、文字サイズを一段小さく */
+#osf-app .osf-ir-name { font-size: 15.5px; }
+#osf-app .osf-ir-sub { font-size: 12px; }
+#osf-app .osf-ir-half:first-child .osf-num { font-size: 15px; }
+#osf-app .osf-ir-half + .osf-ir-half .osf-num { font-size: 18px; }
+#osf-app .osf-unit-btn, #osf-app .osf-unit-fixed, #osf-app .osf-ir-half small { font-size: 12.5px; }
+#osf-app .osf-incoming, #osf-app .osf-item-memo, #osf-app .osf-stock-breakdown, #osf-app .osf-loc-chip { font-size: 12px; }
+#osf-app .osf-card-title { font-size: 16px; }
+#osf-app .osf-card-sub { font-size: 12px; }
+#osf-app .osf-ftab { font-size: 13px; }
+#osf-app .osf-nav-btn { font-size: 13px; }
+#osf-app .osf-fold-title { font-size: 15px; }
+#osf-app .osf-history-supplier, #osf-app .osf-pending-supplier { font-size: 15px; }
+#osf-app .osf-proposal-title { font-size: 15px; }
+#osf-app .osf-ol-supplier { font-size: 20px; }
+#osf-app .osf-ol-name { font-size: 16.5px; }
+#osf-app .osf-ol-sub, #osf-app .osf-ol-memo, #osf-app .osf-ol-meta { font-size: 12px; }
+#osf-app .osf-ol-arrive { font-size: 13px; }
+#osf-app .osf-ol-qty b { font-size: 27px; }
+#osf-app .osf-ol-supplier-name { font-size: 16.5px; }
