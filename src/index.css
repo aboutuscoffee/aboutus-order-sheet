@@ -603,3 +603,12 @@ body { background: #eeece8; }
 #osf-app .osf-ol-pdiff { color: var(--warn); }
 #osf-app .osf-ol-pok { color: #2f6b3a; }
 #osf-app .osf-ol-pupd { height: 30px; padding: 0 10px; border: 1px solid var(--dark); border-radius: 8px; background: #fff; color: var(--dark); font-size: 12.5px; }
+
+/* 在庫・発注の枠をさらにコンパクトに */
+#osf-app .osf-ir-half { height: 30px; padding: 0 7px; gap: 3px; border-radius: 6px; }
+#osf-app .osf-num { height: 26px; }
+#osf-app .osf-ir-half:first-child .osf-num { font-size: 14px; }
+#osf-app .osf-ir-half + .osf-ir-half .osf-num { font-size: 16px; }
+#osf-app .osf-num::placeholder { font-size: 12px; }
+#osf-app .osf-unit-btn, #osf-app .osf-unit-fixed, #osf-app .osf-ir-half small { font-size: 11px; }
+#osf-app .osf-rows .osf-ir { padding: 7px 10px 8px; }
