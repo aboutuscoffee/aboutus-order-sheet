@@ -586,3 +586,20 @@ body { background: #eeece8; }
 #osf-app .osf-ol-arrive { font-size: 13px; }
 #osf-app .osf-ol-qty b { font-size: 27px; }
 #osf-app .osf-ol-supplier-name { font-size: 16.5px; }
+
+/* 発注リスト：金額の照らし合わせ */
+#osf-app .osf-ol-check { margin: 0 0 14px; padding: 12px 14px; background: #fff; border: 1px solid #dcd8d2; border-radius: 12px; font-size: 14px; }
+#osf-app .osf-ol-check-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 0; }
+#osf-app .osf-ol-yen { display: inline-flex; align-items: center; gap: 4px; }
+#osf-app .osf-ol-check input, #osf-app .osf-ol-price input { width: 96px; height: 36px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; font-size: 16px; text-align: right; color: var(--ink); }
+#osf-app .osf-ol-diff { margin-top: 6px; padding: 8px 10px; border-radius: 8px; font-size: 15px; }
+#osf-app .osf-ol-diff.ok { background: #eef5ee; color: #2f6b3a; }
+#osf-app .osf-ol-diff.ng { background: #faeeeb; color: var(--warn); }
+#osf-app .osf-ol-diff-hint { margin-top: 6px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+#osf-app .osf-ol-row { overflow: hidden; }
+#osf-app .osf-ol-price { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 0 12px 10px 50px; font-size: 12.5px; color: var(--ink-soft); }
+#osf-app .osf-ol-price label { display: inline-flex; align-items: center; gap: 4px; }
+#osf-app .osf-ol-price input { width: 80px; height: 32px; font-size: 15px; }
+#osf-app .osf-ol-pdiff { color: var(--warn); }
+#osf-app .osf-ol-pok { color: #2f6b3a; }
+#osf-app .osf-ol-pupd { height: 30px; padding: 0 10px; border: 1px solid var(--dark); border-radius: 8px; background: #fff; color: var(--dark); font-size: 12.5px; }
