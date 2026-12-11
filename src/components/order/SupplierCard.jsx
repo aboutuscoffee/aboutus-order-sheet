@@ -8,7 +8,6 @@ import { idsOf } from '../../lib/stocks';
 // 発注先ごとのカード。商品行の下に「合計・送料無料ライン・お願い・発注済み」のバーがつく
 // （カードが画面に見えている間は、バーは下のタブの上に固定される）
 export default function SupplierCard({
-  view,
   supplier,
   locations,
   items,
@@ -56,7 +55,6 @@ export default function SupplierCard({
   const renderRowIn = (locationId) => (it) => (
     <ItemRow
       key={it.id}
-      view={view}
       item={it}
       mode="location"
       locationId={locationId}
@@ -78,11 +76,9 @@ export default function SupplierCard({
           <div className="osf-card-sub">
             {[supplier.note, threshold != null ? `送料無料 ${yen(threshold)}〜` : null].filter(Boolean).join(' ・ ')}
           </div>
-          {view === 'order' && (
-            <div className="osf-card-sub">
-              {lastOrder ? `前回発注 ${formatShortDate(lastOrder.ordered_at)}${lastOrder.note ? `　${lastOrder.note}` : ''}` : '前回発注 なし'}
-            </div>
-          )}
+          <div className="osf-card-sub">
+            {lastOrder ? `前回発注 ${formatShortDate(lastOrder.ordered_at)}${lastOrder.note ? `　${lastOrder.note}` : ''}` : '前回発注 なし'}
+          </div>
         </div>
       </div>
 
@@ -100,7 +96,6 @@ export default function SupplierCard({
         })}
       </div>
 
-      {view === 'order' && (
       <div className="osf-sumbar">
         {threshold != null && (
           <div className="osf-sum-track">
@@ -121,7 +116,6 @@ export default function SupplierCard({
           発注済み
         </button>
       </div>
-      )}
 
       {requesting && (
         <RequestDialog

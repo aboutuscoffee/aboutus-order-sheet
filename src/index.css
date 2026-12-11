@@ -517,21 +517,3 @@ body { background: #eeece8; }
 
 /* 見出しの「発注する品数」は、青い丸に数字だけ（要発注は商品の枠にだけ出す） */
 #osf-app .osf-group-ordering { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 6px; border-radius: 999px; background: #2f6fdb; color: #fff; font-size: 13px; line-height: 1; }
-
-/* ===== 在庫確認タブ／発注タブ（2026-12-09）===== */
-/* 1行に「商品名（左）」と「数字の枠（右）」を並べて、縦を短くする */
-#osf-app .osf-ir-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-#osf-app .osf-ir-stock .osf-ir-line { grid-template-columns: minmax(0, 1fr) auto auto; }
-#osf-app .osf-ir-line .osf-ir-half { flex: none; width: 124px; margin: 0; }
-#osf-app .osf-ir-name { flex-wrap: wrap; row-gap: 2px; font-size: 17.5px; }
-#osf-app .osf-ir-nm { white-space: normal; overflow: visible; }
-#osf-app .osf-ir-sub { margin-top: 2px; }
-/* 在庫の数字は、商品名より小さく（iPhoneで入力時に拡大されない下限の16px） */
-#osf-app .osf-ir-stock .osf-num { font-size: 16px; height: 34px; }
-#osf-app .osf-ir-order .osf-num { font-size: 20px; }
-#osf-app .osf-ir-stock .osf-unit-pop { left: auto; right: 0; }
-#osf-app .osf-ir-stock .osf-check-input { margin: 0 0 0 2px; }
-#osf-app .osf-ir-stock .osf-ir-half, #osf-app .osf-ir-order .osf-ir-half { height: 38px; }
-#osf-app .osf-nav-btn { font-size: 13px; padding-left: 0; padding-right: 0; }
-
-#osf-app .osf-ir-sub { word-break: keep-all; overflow-wrap: anywhere; }

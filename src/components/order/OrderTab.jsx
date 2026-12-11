@@ -6,7 +6,6 @@ import { SEASONS } from '../../lib/constants';
 import { isBelowReorderPoint } from '../../lib/format';
 
 export default function OrderTab({
-  view,
   suppliers,
   selectedSupplierId,
   onSelectSupplier,
@@ -52,7 +51,7 @@ export default function OrderTab({
 
   return (
     <div>
-      {view === 'order' && <PendingDeliveries entries={pending} onToggleDelivered={onToggleDelivered} />}
+      <PendingDeliveries entries={pending} onToggleDelivered={onToggleDelivered} />
 
       <div className="osf-season-row">
         <div className="osf-season-toggle" role="group" aria-label="発注目安の季節">
@@ -77,7 +76,6 @@ export default function OrderTab({
       />
       <SupplierCard
         key={activeSupplier.id}
-        view={view}
         supplier={activeSupplier}
         locations={locations}
         items={items.filter((it) => it.supplier_id === activeSupplier.id)}

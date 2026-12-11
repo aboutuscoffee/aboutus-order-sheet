@@ -43,7 +43,6 @@ const ICONS = {
   clock: svg(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
   note: svg(<><path d="M5 4h14v16H5z" /><path d="M9 9h6M9 13h6" /></>),
   gear: svg(<><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /></>),
-  check: svg(<><path d="M4 12.5l5 5L20 6.5" /></>),
   down: svg(<path d="M12 4v11M7 11l5 5 5-5M5 20h14" />),
 };
 
@@ -56,7 +55,7 @@ export default function App() {
   const [season, setSeason] = useState(null);
   const [sheetSettings, setSheetSettings] = useState(null);
   const [error, setError] = useState(null);
-  const [activeTab, setActiveTab] = useState('stock');
+  const [activeTab, setActiveTab] = useState('order');
   const [toast, setToast] = useState(null);
   const [confirmState, setConfirmState] = useState(null);
   const [importing, setImporting] = useState(false);
@@ -364,8 +363,7 @@ export default function App() {
   const supplierNames = Object.fromEntries(suppliers.map((s) => [s.id, s.name]));
 
   const NAV = [
-    { key: 'stock', label: '在庫確認', icon: ICONS.check },
-    { key: 'order', label: '発注', icon: ICONS.list },
+    { key: 'order', label: '発注表', icon: ICONS.list },
     { key: 'history', label: '履歴', icon: ICONS.clock },
     { key: 'proposals', label: '検討', icon: ICONS.note, badge: openWishCount },
     { key: 'settings', label: '設定', icon: ICONS.gear },
@@ -393,7 +391,7 @@ export default function App() {
           <div className="osf-brand">ABOUT US COFFEE</div>
           <h1>{NAV.find((n) => n.key === activeTab).label}</h1>
         </div>
-        {activeTab === 'stock' && sheetSettings.sheet_id && (
+        {activeTab === 'order' && sheetSettings.sheet_id && (
           <button className="osf-imp" aria-label="シート取込" title="シート取込" onClick={() => setImporting(true)}>
             {ICONS.down}
             <span>シート取込</span>
@@ -404,9 +402,8 @@ export default function App() {
       {toast && <div className={'osf-toast' + (toast.isError ? ' err' : '')}>{toast.text}</div>}
 
       <main className="osf-body">
-        {(activeTab === 'order' || activeTab === 'stock') && (
+        {activeTab === 'order' && (
           <OrderTab
-            view={activeTab}
             suppliers={suppliers}
             selectedSupplierId={selSupplier}
             onSelectSupplier={onSelectSupplier}
