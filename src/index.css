@@ -517,3 +517,48 @@ body { background: #eeece8; }
 
 /* 見出しの「発注する品数」は、青い丸に数字だけ（要発注は商品の枠にだけ出す） */
 #osf-app .osf-group-ordering { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 6px; border-radius: 999px; background: #2f6fdb; color: #fff; font-size: 13px; line-height: 1; }
+
+/* 単位は在庫の数字を商品名より小さく（商品名17px、在庫16px、発注20px） */
+#osf-app .osf-ir-name { font-size: 17px; }
+#osf-app .osf-ir-half:first-child .osf-num { font-size: 16px; }
+#osf-app .osf-ir-half + .osf-ir-half .osf-num { font-size: 20px; }
+
+/* ===== 発注リスト（発注する人が一目で見るページ）===== */
+#osf-app .osf-body-list { padding-bottom: 40px; }
+#osf-app .osf-ol-head { padding: 12px 16px 8px; }
+#osf-app .osf-ol-supplier { margin: 0; font-size: 22px; }
+#osf-app .osf-ol-note { margin-top: 4px; padding: 6px 10px; background: #fff; border-left: 3px solid var(--warn); font-size: 14px; }
+#osf-app .osf-ol-meta { margin-top: 4px; font-size: 13px; color: var(--ink-soft); }
+#osf-app .osf-ol-empty { margin: 30px 16px; text-align: center; font-size: 15px; color: var(--ink-soft); line-height: 1.7; }
+#osf-app .osf-ol-sum { margin: 4px 10px 10px; padding: 10px 14px; background: var(--dark); color: #fff; border-radius: 12px; font-size: 15px; }
+#osf-app .osf-ol-sum b { font-size: 22px; }
+#osf-app .osf-ol-ship { margin-top: 2px; font-size: 13px; opacity: 0.85; }
+#osf-app .osf-ol-ship.reached { opacity: 1; }
+#osf-app .osf-ol-prog { margin-top: 2px; font-size: 13px; opacity: 0.85; }
+#osf-app .osf-ol-list { list-style: none; margin: 0; padding: 0; }
+#osf-app .osf-ol-row { margin: 0 10px 8px; background: #fff; border: 1px solid #dcd8d2; border-radius: 12px; }
+#osf-app .osf-ol-row.done { background: #f1efec; }
+#osf-app .osf-ol-row.done .osf-ol-name, #osf-app .osf-ol-row.done .osf-ol-qty { text-decoration: line-through; color: var(--ink-soft); }
+#osf-app .osf-ol-main { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 12px; border: none; background: transparent; text-align: left; color: var(--ink); }
+#osf-app .osf-ol-box { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: #fff; font-size: 18px; }
+#osf-app .osf-ol-box.on { background: var(--dark); border-color: var(--dark); color: #fff; }
+#osf-app .osf-ol-body { display: block; min-width: 0; }
+#osf-app .osf-ol-body > span { display: block; }
+#osf-app .osf-ol-name { font-size: 18px; line-height: 1.35; }
+#osf-app .osf-ol-sub { margin-top: 2px; font-size: 13px; color: var(--ink-soft); }
+#osf-app .osf-ol-arrive { margin-top: 3px; font-size: 14px; color: var(--ink); }
+#osf-app .osf-ol-memo { margin-top: 3px; font-size: 13px; color: var(--warn); }
+#osf-app .osf-ol-qty { text-align: right; white-space: nowrap; }
+#osf-app .osf-ol-qty b { font-size: 30px; line-height: 1; }
+#osf-app .osf-ol-qty small { margin-left: 3px; font-size: 14px; color: var(--ink-soft); }
+#osf-app .osf-ol-actions { display: flex; gap: 10px; margin: 14px 10px 0; }
+#osf-app .osf-ol-btn { flex: 1; height: 46px; font-size: 15px; border-radius: 10px; }
+#osf-app .osf-ol-actions .osf-btn-sub { border-color: var(--dark); color: var(--dark); }
+#osf-app .osf-ol-actions .osf-btn-main { background: var(--dark); color: #fff; }
+#osf-app .osf-ol-suppliers { list-style: none; margin: 8px 0 0; padding: 0; }
+#osf-app .osf-ol-supplier-btn { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; width: calc(100% - 20px); margin: 0 10px 8px; padding: 14px; background: #fff; border: 1px solid #dcd8d2; border-radius: 12px; text-align: left; color: var(--ink); }
+#osf-app .osf-ol-supplier-name { font-size: 18px; }
+#osf-app .osf-ol-supplier-sum { font-size: 14px; color: var(--ink-soft); }
+#osf-app .osf-ol-go { font-size: 22px; line-height: 1; }
+
+#osf-app .osf-ol-link { flex-shrink: 0; align-self: center; padding: 8px 12px; border: 1px solid var(--dark); border-radius: 8px; background: #fff; color: var(--dark); font-size: 13px; text-decoration: none; white-space: nowrap; }

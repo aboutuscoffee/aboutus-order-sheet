@@ -22,6 +22,8 @@ import {
   rolloverStock,
 } from './lib/db';
 import { requestOrder, requestPurchase } from './lib/todo';
+import { parseRoute, clearRoute } from './lib/route';
+import OrderListPage from './components/order/OrderListPage';
 import { redistribute, stocksByLocation, sumStocks } from './lib/stocks';
 import OrderTab from './components/order/OrderTab';
 import SettingsTab from './components/order/SettingsTab';
@@ -55,7 +57,11 @@ export default function App() {
   const [season, setSeason] = useState(null);
   const [sheetSettings, setSheetSettings] = useState(null);
   const [error, setError] = useState(null);
-  const [activeTab, setActiveTab] = useState('order');
+  const [route, setRoute] = useState(parseRoute); // Todoのお願いのリンクから直接開くページ（発注リスト・検討）
+  const [activeTab, setActiveTab] = useState(() => {
+    const r = parseRoute();
+    return r?.kind === 'tab' ? r.tab : 'order';
+  });
   const [toast, setToast] = useState(null);
   const [confirmState, setConfirmState] = useState(null);
   const [importing, setImporting] = useState(false);
@@ -345,7 +351,29 @@ export default function App() {
     }
   }, [showToast, askConfirm]);
 
+  // アドレスの「#」以降が変わったら、開くページを切り替える
+  useEffect(() => {
+    const onHash = () => {
+      const r = parseRoute();
+      setRoute(r);
+      if (r?.kind === 'tab') setActiveTab(r.tab);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const openApp = () => {
+    clearRoute();
+    setRoute(null);
+    setActiveTab('order');
+    window.scrollTo(0, 0);
+  };
+
   const changeTab = (tab) => {
+    if (route) {
+      clearRoute();
+      setRoute(null);
+    }
     // 買ってほしい物リスト側で追加・変更されたものも見えるように、開くたびに読み直す
     if (tab === 'proposals') fetchWishes().then(setWishes).catch((e) => showToast(e.message, true));
     setActiveTab(tab);
@@ -360,6 +388,7 @@ export default function App() {
   }
 
   const openWishCount = wishes.filter((w) => w.status === 'requested').length;
+  const isList = route?.kind === 'list';
   const supplierNames = Object.fromEntries(suppliers.map((s) => [s.id, s.name]));
 
   const NAV = [
@@ -381,7 +410,7 @@ export default function App() {
 
   return (
     <div id="osf-app">
-      {activeSupplier && (
+      {activeSupplier && !isList && (
         <div className="osf-topbar">
           {activeSupplier.name}　在庫チェック日 {checkDaysLabel(activeSupplier.check_days) || '未設定'}
         </div>
@@ -389,9 +418,9 @@ export default function App() {
       <header className="osf-header">
         <div>
           <div className="osf-brand">ABOUT US COFFEE</div>
-          <h1>{NAV.find((n) => n.key === activeTab).label}</h1>
+          <h1>{isList ? '発注リスト' : NAV.find((n) => n.key === activeTab).label}</h1>
         </div>
-        {activeTab === 'order' && sheetSettings.sheet_id && (
+        {!isList && activeTab === 'order' && sheetSettings.sheet_id && (
           <button className="osf-imp" aria-label="シート取込" title="シート取込" onClick={() => setImporting(true)}>
             {ICONS.down}
             <span>シート取込</span>
@@ -401,8 +430,21 @@ export default function App() {
 
       {toast && <div className={'osf-toast' + (toast.isError ? ' err' : '')}>{toast.text}</div>}
 
-      <main className="osf-body">
-        {activeTab === 'order' && (
+      <main className={'osf-body' + (isList ? ' osf-body-list' : '')}>
+        {isList && (
+          <OrderListPage
+            supplierId={route.supplierId}
+            suppliers={suppliers}
+            items={items}
+            history={history}
+            onCompleteOrder={onCompleteOrder}
+            onOpenApp={openApp}
+            onOpenSupplier={(id) => {
+              window.location.hash = `#/list/${id}`;
+            }}
+          />
+        )}
+        {!isList && activeTab === 'order' && (
           <OrderTab
             suppliers={suppliers}
             selectedSupplierId={selSupplier}
@@ -422,11 +464,11 @@ export default function App() {
             onToggleDelivered={onToggleDelivered}
           />
         )}
-        {activeTab === 'history' && <HistoryTab history={history} />}
-        {activeTab === 'proposals' && (
+        {!isList && activeTab === 'history' && <HistoryTab history={history} />}
+        {!isList && activeTab === 'proposals' && (
           <ProposalsTab wishes={wishes} onCreate={onCreateWish} onUpdate={onUpdateWish} onAssign={assignWish} onDelete={onDeleteWish} />
         )}
-        {activeTab === 'settings' && (
+        {!isList && activeTab === 'settings' && (
           <SettingsTab
             suppliers={suppliers}
             items={items}
@@ -441,6 +483,7 @@ export default function App() {
         )}
       </main>
 
+      {!isList && (
       <nav className="osf-nav" aria-label="メニュー">
         {NAV.map((n) => (
           <button key={n.key} className={'osf-nav-btn' + (activeTab === n.key ? ' active' : '')} onClick={() => changeTab(n.key)}>
@@ -452,6 +495,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      )}
 
       {importing && (
         <SheetImportDialog

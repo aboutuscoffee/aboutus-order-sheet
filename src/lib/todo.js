@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { yen } from './format';
+import { listUrl, proposalsUrl } from './route';
 
 // aboutus-staff-todo と共有しているSupabaseの staff / tasks / notifications テーブルを使い、
 // 発注や購入のお願いを Todo アプリの個人への依頼（承認あり）として届ける。
@@ -66,14 +67,13 @@ async function offerTask({ text, comment, fromStaff, toStaff, priority = 'mid' }
     .catch((e) => console.error('push failed:', e.message));
 }
 
-const APP_URL = 'https://aboutuscoffee.github.io/aboutus-order-sheet/';
-
 export async function requestOrder({ supplier, items, note, fromStaff, toStaff }) {
   const ordered = items.filter((it) => (it.order_qty || 0) > 0);
   const total = ordered.reduce((sum, it) => sum + it.unit_price * it.order_qty, 0);
   const text = `${supplier.name}の発注（${yen(total)}）`;
-  const lines = ordered.map((it) => `${it.name} × ${it.order_qty}${it.unit || ''}`);
-  const comment = [...lines, note ? `備考: ${note}` : null, `発注表: ${APP_URL}`].filter(Boolean).join('\n');
+  const lines = ordered.map((it) => `${it.name} × ${it.order_qty}${it.order_unit || ''}`);
+  // 1行にまとめる（Todoのコメント欄は1行表示のため）。最後のURLは、Todo側でタップして開くボタンになる
+  const comment = [lines.join('、'), note ? `備考: ${note}` : null, `発注リスト: ${listUrl(supplier.id)}`].filter(Boolean).join(' ／ ');
   await offerTask({ text, comment, fromStaff, toStaff });
 }
 
@@ -85,9 +85,9 @@ export async function requestPurchase({ wish, fromStaff, toStaff }) {
     wish.purpose ? `用途: ${wish.purpose}` : null,
     wish.reason ? `備考: ${wish.reason}` : null,
     wish.url ? `購入先: ${wish.url}` : null,
-    `発注表の「検討」タブ: ${APP_URL}`,
+    `検討: ${proposalsUrl()}`,
   ]
     .filter(Boolean)
-    .join('\n');
+    .join(' ／ ');
   await offerTask({ text, comment, fromStaff, toStaff, priority: wish.urgent ? 'high' : 'mid' });
 }

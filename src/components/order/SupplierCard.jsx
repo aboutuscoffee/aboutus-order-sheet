@@ -80,6 +80,11 @@ export default function SupplierCard({
             {lastOrder ? `前回発注 ${formatShortDate(lastOrder.ordered_at)}${lastOrder.note ? `　${lastOrder.note}` : ''}` : '前回発注 なし'}
           </div>
         </div>
+        {hasOrder && (
+          <a className="osf-ol-link" href={`#/list/${supplier.id}`}>
+            発注リスト ›
+          </a>
+        )}
       </div>
 
       <div className="osf-rows">
