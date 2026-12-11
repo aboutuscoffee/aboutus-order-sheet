@@ -10,6 +10,18 @@ import LocationEditor from './LocationEditor';
 //  下段: 「在庫 | 発注」の左右2つ。数字は直接入力、単位は在庫・発注それぞれに選べる
 // mode='supplier'（発注先別）: 置き場が複数ある商品の在庫は合計の表示のみ
 // mode='location'（置き場別）: locationId の置き場の在庫を入力する
+// グループの中では見出しにグループ名が出ているので、商品名はグループ名の部分を省く
+// （例：グループ「インフォメーションカード」の「インフォメーションカード 店頭／ダンシェ」→「ダンシェ」）
+function shortName(item) {
+  const g = item.item_group;
+  const n = item.name || '';
+  if (!g || !n.includes(g)) return n;
+  const cut = n.lastIndexOf('／');
+  if (cut >= 0) return n.slice(cut + 1).trim() || n;
+  const rest = n.replace(g, '').trim();
+  return rest || n;
+}
+
 export default function ItemRow({
   item,
   mode,
@@ -50,7 +62,7 @@ export default function ItemRow({
       <div className="osf-ir-top">
         <div className="osf-ir-main" onClick={() => setOpen((o) => !o)}>
           <div className="osf-ir-name">
-            <span className="osf-ir-nm">{item.name}</span>
+            <span className="osf-ir-nm">{shortName(item)}</span>
             {below && <span className="osf-reorder-badge">要発注</span>}
             {usage != null && (
               <span className="osf-usage" title={`前回の在庫 ${item.prev_stock} + 発注 ${item.prev_order || 0} − 今回の在庫 ${item.stock_qty}`}>
