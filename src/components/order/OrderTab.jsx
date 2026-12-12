@@ -6,6 +6,7 @@ import { SEASONS } from '../../lib/constants';
 import { isBelowReorderPoint } from '../../lib/format';
 
 export default function OrderTab({
+  stockLog,
   suppliers,
   selectedSupplierId,
   onSelectSupplier,
@@ -75,6 +76,7 @@ export default function OrderTab({
         onSelect={onSelectSupplier}
       />
       <SupplierCard
+        stockLog={stockLog}
         key={activeSupplier.id}
         supplier={activeSupplier}
         locations={locations}

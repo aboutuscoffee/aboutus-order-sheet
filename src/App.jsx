@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   fetchAll,
   fetchHistory,
+  fetchStockLog,
   fetchWishes,
   createWish,
   updateWish,
@@ -55,6 +56,7 @@ export default function App() {
   const [items, setItems] = useState(null);
   const [locations, setLocations] = useState(null);
   const [history, setHistory] = useState(null);
+  const [stockLog, setStockLog] = useState([]);
   const [wishes, setWishes] = useState(null);
   const [season, setSeason] = useState(null);
   const [sheetSettings, setSheetSettings] = useState(null);
@@ -97,8 +99,9 @@ export default function App() {
     // 自動実行の取りこぼしがあれば先に補ってから読み込む（失敗しても読み込みは続ける）
     rolloverStock()
       .catch(() => 0)
-      .then(() => Promise.all([fetchAll(), fetchHistory(), fetchWishes(), fetchSeason(), fetchSheetSettings()])
-      .then(([{ suppliers, items, locations }, history, wishes, season, sheetSettings]) => {
+      .then(() => Promise.all([fetchAll(), fetchHistory(), fetchWishes(), fetchSeason(), fetchSheetSettings(), fetchStockLog()])
+      .then(([{ suppliers, items, locations }, history, wishes, season, sheetSettings, stockLog]) => {
+        setStockLog(stockLog);
         setSheetSettings(sheetSettings);
         setSuppliers(suppliers);
         setItems(items);
@@ -461,6 +464,7 @@ export default function App() {
         )}
         {!isList && activeTab === 'order' && (
           <OrderTab
+            stockLog={stockLog}
             suppliers={suppliers}
             selectedSupplierId={selSupplier}
             onSelectSupplier={onSelectSupplier}

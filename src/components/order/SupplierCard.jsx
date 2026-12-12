@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { yen, formatShortDate } from '../../lib/format';
 import RequestDialog from './RequestDialog';
 import ItemRow from './ItemRow';
+import { HistoryHead } from './HistoryCells';
+import { buildStockHistory } from '../../lib/stockHistory';
 import { GroupedRows, GroupHeader, useCollapsedSections } from './ItemGroups';
 import { idsOf } from '../../lib/stocks';
 
@@ -11,6 +13,7 @@ export default function SupplierCard({
   supplier,
   locations,
   items,
+  stockLog = [],
   lastOrder,
   season,
   onQtyChange,
@@ -29,6 +32,8 @@ export default function SupplierCard({
     const hasOrder = items.some((it) => (it.order_qty || 0) > 0);
     return { subtotal, hasOrder };
   }, [items]);
+
+  const stockHistory = useMemo(() => buildStockHistory(stockLog, supplier.id, items), [stockLog, supplier.id, items]);
 
   const threshold = supplier.free_shipping_threshold;
   const reached = threshold != null && subtotal >= threshold;
@@ -56,6 +61,7 @@ export default function SupplierCard({
     <ItemRow
       key={it.id}
       item={it}
+      historyCells={stockHistory?.byItem[it.id]}
       mode="location"
       locationId={locationId}
       locations={locations}
@@ -86,6 +92,8 @@ export default function SupplierCard({
           </a>
         )}
       </div>
+
+      {stockHistory && <HistoryHead dates={stockHistory.dates} />}
 
       <div className="osf-rows">
         {sections.map((sec) => {

@@ -101,6 +101,16 @@ export async function updateHistoryDelivery(id, items) {
   return data;
 }
 
+// 出数の記録（新しい順）。取れなくても発注表は使えるので、失敗は空で返す
+export async function fetchStockLog() {
+  const { data, error } = await supabase
+    .from('os_stock_log')
+    .select('item_id,supplier_id,closed_on,stock_qty,order_qty,prev_stock,prev_order')
+    .order('closed_on', { ascending: false })
+    .limit(1000);
+  return error ? [] : data ?? [];
+}
+
 export async function fetchHistory() {
   const { data, error } = await supabase
     .from('os_order_history')

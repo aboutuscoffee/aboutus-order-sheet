@@ -1,3 +1,4 @@
+import HistoryCells from './HistoryCells';
 import { useState } from 'react';
 import { yen, isBelowReorderPoint, currentReorderPoint, usageOf, arrivalLabel, stockApprox } from '../../lib/format';
 import { isMultiLocation, stocksByLocation } from '../../lib/stocks';
@@ -24,6 +25,7 @@ function shortName(item) {
 
 export default function ItemRow({
   item,
+  historyCells,
   mode,
   locationId,
   locations,
@@ -64,7 +66,7 @@ export default function ItemRow({
           <div className="osf-ir-name">
             <span className="osf-ir-nm">{shortName(item)}</span>
             {below && <span className="osf-reorder-badge">要発注</span>}
-            {usage != null && (
+            {usage != null && !historyCells && (
               <span className="osf-usage" title={`前回の在庫 ${item.prev_stock} + 発注 ${item.prev_order || 0} − 今回の在庫 ${item.stock_qty}`}>
                 出数 {usage}
               </span>
@@ -73,6 +75,7 @@ export default function ItemRow({
           </div>
           <div className="osf-ir-sub">{sub}</div>
         </div>
+        {historyCells && <HistoryCells item={item} cells={historyCells} />}
         <input
           className="osf-check-input"
           type="checkbox"

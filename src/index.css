@@ -622,3 +622,20 @@ body { background: #eeece8; }
 #osf-app .osf-reset-box .osf-btn-sub { width: 100%; border-color: var(--dark); color: var(--dark); background: transparent; }
 #osf-app .osf-refresh { position: absolute; left: 14px; bottom: 5px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: none; color: var(--accent); }
 #osf-app .osf-refresh svg { width: 16px; height: 16px; }
+
+/* 過去2回と今回の出数・発注数（数字は8px） */
+#osf-app .osf-ir-top:has(.osf-hist) { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 6px; }
+#osf-app .osf-ir-top:has(.osf-hist) .osf-ir-name { flex-wrap: wrap; }
+#osf-app .osf-ir-top:has(.osf-hist) .osf-ir-nm { white-space: normal; }
+#osf-app .osf-hist, #osf-app .osf-hist-head { display: flex; align-self: stretch; }
+#osf-app .osf-hist-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 28px; font-size: 8px; line-height: 1.5; }
+#osf-app .osf-hist-cell small { font-size: 8px; color: #7a746e; }
+#osf-app .osf-hist-cell.now { background: #eceae6; }
+#osf-app .osf-hist-cell .up { color: #a23b24; }
+#osf-app .osf-hist-cell .dn { color: #1f55a8; }
+#osf-app .osf-hist-cell i { font-style: normal; font-size: 6px; margin-left: 1px; }
+/* 見出しは商品カードの列にそろえる（右側はチェック欄の幅） */
+#osf-app .osf-hist-head { align-items: flex-end; margin: 0 10px; padding: 6px 37px 2px 11px; color: #6d6863; }
+#osf-app .osf-hist-legend { flex: 1; font-size: 11px; }
+#osf-app .osf-ir-half:first-child .osf-num, #osf-app .osf-ir-half + .osf-ir-half .osf-num,
+#osf-app .osf-ir-half:first-child .osf-num::placeholder, #osf-app .osf-num::placeholder { font-size: 8px; }
