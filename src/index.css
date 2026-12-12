@@ -615,3 +615,10 @@ body { background: #eeece8; }
 
 #osf-app .osf-ol-sum-label { font-size: 12.5px; opacity: 0.85; }
 #osf-app .osf-ol-sum .osf-ol-sum-yen { font-size: 30px; line-height: 1.2; }
+
+/* 設定タブ下の「キャッシュをクリア」 */
+#osf-app .osf-reset-box { margin: 32px 16px 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+#osf-app .osf-reset-box p { font-size: 12px; line-height: 1.6; color: var(--ink); opacity: 0.7; margin: 0 0 10px; }
+#osf-app .osf-reset-box .osf-btn-sub { width: 100%; border-color: var(--dark); color: var(--dark); background: transparent; }
+#osf-app .osf-refresh { position: absolute; left: 14px; bottom: 5px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: none; color: var(--accent); }
+#osf-app .osf-refresh svg { width: 16px; height: 16px; }

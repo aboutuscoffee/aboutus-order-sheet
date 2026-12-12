@@ -32,6 +32,7 @@ import ProposalsTab from './components/order/ProposalsTab';
 import ConfirmDialog from './components/order/ConfirmDialog';
 import SheetImportDialog from './components/order/SheetImportDialog';
 import { formatShortDate, checkDaysLabel } from './lib/format';
+import { resetAndReload } from './lib/reset';
 
 const QTY_SAVE_DELAY = 500;
 
@@ -46,6 +47,7 @@ const ICONS = {
   note: svg(<><path d="M5 4h14v16H5z" /><path d="M9 9h6M9 13h6" /></>),
   gear: svg(<><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /></>),
   down: svg(<path d="M12 4v11M7 11l5 5 5-5M5 20h14" />),
+  refresh: svg(<><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v5h-5" /></>),
 };
 
 export default function App() {
@@ -398,6 +400,15 @@ export default function App() {
     { key: 'settings', label: '設定', icon: ICONS.gear },
   ];
 
+  // アプリ全体のキャッシュと表示の記憶を消して開き直す（タブが開かない・表示がおかしいとき用）
+  const onClearCache = async () => {
+    const ok = await askConfirm(
+      'この端末に残っているキャッシュと表示の記憶を消して、最新の状態で開き直します。在庫や発注のデータは消えません。',
+      'クリアして開き直す'
+    );
+    if (ok) resetAndReload();
+  };
+
   const onSelectSupplier = (id) => {
     setSelSupplier(id);
     try {
@@ -416,6 +427,9 @@ export default function App() {
         </div>
       )}
       <header className="osf-header">
+        <button className="osf-refresh" aria-label="キャッシュをクリア" title="キャッシュをクリアして開き直す" onClick={onClearCache}>
+          {ICONS.refresh}
+        </button>
         <div>
           <div className="osf-brand">ABOUT US COFFEE</div>
           <h1>{isList ? '発注リスト' : NAV.find((n) => n.key === activeTab).label}</h1>

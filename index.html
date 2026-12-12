@@ -5,6 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
     <title>発注表</title>
     <meta name="theme-color" content="#5E5954" />
+    <script>
+      // 古いページがキャッシュに残っていて、もう無いファイルを読もうとして真っ白になるのを防ぐ。
+      // 読み込みに失敗したら、一度だけ新しいアドレスで開き直す。
+      window.addEventListener(
+        'error',
+        function (e) {
+          var t = e.target;
+          if (!t || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK')) return;
+          try {
+            if (sessionStorage.getItem('osf-reloaded')) return;
+            sessionStorage.setItem('osf-reloaded', '1');
+          } catch (_) {}
+          location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+        },
+        true
+      );
+    </script>
   </head>
   <body>
     <div id="root"></div>
