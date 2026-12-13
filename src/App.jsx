@@ -52,6 +52,12 @@ const ICONS = {
 };
 
 export default function App() {
+  useEffect(() => {
+    if ('caches' in window) {
+      caches.keys().then(names => Promise.all(names.map(n => caches.delete(n))));
+    }
+  }, []);
+
   const [suppliers, setSuppliers] = useState(null);
   const [items, setItems] = useState(null);
   const [locations, setLocations] = useState(null);
