@@ -27,6 +27,7 @@ import { parseRoute, clearRoute } from './lib/route';
 import OrderListPage from './components/order/OrderListPage';
 import { redistribute, stocksByLocation, sumStocks } from './lib/stocks';
 import OrderTab from './components/order/OrderTab';
+import { withPending } from './lib/pending';
 import SettingsTab from './components/order/SettingsTab';
 import HistoryTab from './components/order/HistoryTab';
 import ProposalsTab from './components/order/ProposalsTab';
@@ -200,7 +201,10 @@ export default function App() {
   }, [showToast]);
 
   const onToggleDelivered = useCallback(async (entry, itemIndex, delivered) => {
-    const nextItems = entry.items.map((it, i) => (i === itemIndex ? { ...it, delivered } : it));
+    // 届いた日時も残す（出数は、届いたあとの回に入れる）
+    const nextItems = entry.items.map((it, i) =>
+      i === itemIndex ? { ...it, delivered, delivered_at: delivered ? new Date().toISOString() : null } : it
+    );
     const allDelivered = nextItems.every((it) => it.delivered);
     setHistory((prev) => prev.map((h) => (h.id === entry.id ? { ...h, items: nextItems, all_delivered: allDelivered } : h)));
     try {
@@ -474,7 +478,7 @@ export default function App() {
             suppliers={suppliers}
             selectedSupplierId={selSupplier}
             onSelectSupplier={onSelectSupplier}
-            items={items}
+            items={withPending(items, history, stockLog)}
             locations={locations}
             history={history}
             season={season}

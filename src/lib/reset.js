@@ -32,7 +32,7 @@ export async function clearDeviceCache() {
 
 // キャッシュされた古いページを避けるため、毎回違うアドレスで開き直す
 export function reloadFresh() {
-  window.location.replace(`${window.location.pathname}?v=${Date.now()}`);
+  window.location.replace(`${window.location.pathname}?v=${Date.now()}${window.location.hash}`);
 }
 
 export async function resetAndReload() {

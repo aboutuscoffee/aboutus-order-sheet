@@ -17,7 +17,10 @@ export function currentReorderPoint(item, season) {
 export function isBelowReorderPoint(item, season) {
   const point = currentReorderPoint(item, season);
   // まだ数えていない（空欄）ものは判定しない
-  return point != null && item.stock_qty != null && item.stock_qty < point;
+  if (point == null || item.stock_qty == null) return false;
+  // 納品待ちの分は、届けば在庫になるので足して判定する
+  const pack = item.order_pack_qty > 0 ? Number(item.order_pack_qty) : 1;
+  return item.stock_qty + (item.pending_qty || 0) * pack < point;
 }
 
 // 出数 = 前回の在庫 + 前回の発注数 − 今回の在庫（前回の在庫か今回の在庫がないときは null）
@@ -25,7 +28,7 @@ export function usageOf(item) {
   if (item.stock_qty == null || item.prev_stock == null) return null;
   // 発注は「発注の単位」、在庫は「在庫の単位」なので、入数（1発注で届く数）をかけて在庫の単位にそろえる
   const pack = item.order_pack_qty > 0 ? Number(item.order_pack_qty) : 1;
-  return Math.round((item.prev_stock + (item.prev_order || 0) * pack - item.stock_qty) * 1000) / 1000;
+  return Math.round((item.prev_stock + Math.max(0, Number(item.prev_order || 0) + (item.received_adj || 0)) * pack - item.stock_qty) * 1000) / 1000;
 }
 
 export const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];

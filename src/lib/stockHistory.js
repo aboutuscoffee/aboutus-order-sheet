@@ -1,8 +1,10 @@
 // 在庫の記録（os_stock_log）から、発注先ごとの「過去2回分の出数と発注数」を作る。
 // 「回」は在庫を数えた回。数えていない期間の発注は、次に数えた回にまとめる。
+import { orderLines, linesOf, receivedAdjust, closeTime } from './pending';
+
 const round = (n) => Math.round(n * 1000) / 1000;
 
-export function buildStockHistory(log, supplierId, items) {
+export function buildStockHistory(log, supplierId, items, history = []) {
   const rows = log.filter((r) => r.supplier_id === supplierId);
   // 数えた商品がごくわずかな日（1つだけ直した等）は「1回」に数えない：いちばん多い日の3割以上ある日だけ使う
   const perDate = {};
@@ -14,6 +16,10 @@ export function buildStockHistory(log, supplierId, items) {
   const before = counted[counted.length - dates.length - 1] ?? '';
 
   const byItem = {};
+  const map = orderLines(history);
+  const allDates = [...new Set(rows.map((r) => r.closed_on))].sort();
+  const beforeDate = (d) => allDates[allDates.indexOf(d) - 1];
+  const timeOr0 = (d) => (d ? closeTime(d) : 0);
   for (const it of items) {
     const own = rows.filter((r) => r.item_id === it.id);
     const pack = it.order_pack_qty > 0 ? Number(it.order_pack_qty) : 1;
@@ -21,10 +27,20 @@ export function buildStockHistory(log, supplierId, items) {
       const from = i === 0 ? before : dates[i - 1];
       const row = own.find((r) => r.closed_on === date);
       const period = own.filter((r) => r.closed_on > from && r.closed_on <= date);
-      const usage =
-        row && row.stock_qty != null && row.prev_stock != null
-          ? round(Number(row.prev_stock) + Number(row.prev_order || 0) * pack - Number(row.stock_qty))
-          : null;
+      let usage = null;
+      if (row && row.stock_qty != null && row.prev_stock != null) {
+        // 数えた時点で届いていなかった分は外し、届いたあとの回に入れる
+        const prevDate = own.filter((r) => r.stock_qty != null && r.closed_on < date).map((r) => r.closed_on).sort().pop();
+        const adj = prevDate
+          ? receivedAdjust(linesOf(map, it), {
+              pStart: timeOr0(beforeDate(prevDate)),
+              p: closeTime(prevDate),
+              q: timeOr0(beforeDate(date)),
+              d: closeTime(date),
+            })
+          : 0;
+        usage = round(Number(row.prev_stock) + Math.max(0, Number(row.prev_order || 0) + adj) * pack - Number(row.stock_qty));
+      }
       return { usage, ordered: period.length ? round(period.reduce((s, r) => s + Number(r.order_qty || 0), 0)) : null };
     });
   }

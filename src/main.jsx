@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import { clearDeviceCache, resetAndReload } from './lib/reset';
+import { reloadIfOutdated } from './lib/fresh';
 import './index.css';
 
 // 画面が開けなくなったときの逃げ道: 表示の途中でエラーが出たら、リセットして開き直すボタンを出す
@@ -57,3 +58,7 @@ async function start() {
 }
 
 start();
+reloadIfOutdated();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') reloadIfOutdated();
+});

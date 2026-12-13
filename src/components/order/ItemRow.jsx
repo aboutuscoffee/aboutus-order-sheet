@@ -74,6 +74,11 @@ export default function ItemRow({
             <span className="osf-ir-caret">{open ? '▴' : '▾'}</span>
           </div>
           <div className="osf-ir-sub">{sub}</div>
+          {item.pending_qty > 0 && (
+            <div className="osf-ir-waiting">
+              納品待ち {item.pending_qty}{item.pending_unit}（{item.pending_dates}発注）
+            </div>
+          )}
         </div>
         {historyCells && <HistoryCells item={item} cells={historyCells} />}
         <input

@@ -14,6 +14,7 @@ export default function SupplierCard({
   locations,
   items,
   stockLog = [],
+  history = [],
   lastOrder,
   season,
   onQtyChange,
@@ -33,7 +34,7 @@ export default function SupplierCard({
     return { subtotal, hasOrder };
   }, [items]);
 
-  const stockHistory = useMemo(() => buildStockHistory(stockLog, supplier.id, items), [stockLog, supplier.id, items]);
+  const stockHistory = useMemo(() => buildStockHistory(stockLog, supplier.id, items, history), [stockLog, supplier.id, items, history]);
 
   const threshold = supplier.free_shipping_threshold;
   const reached = threshold != null && subtotal >= threshold;

@@ -77,6 +77,7 @@ export default function OrderTab({
       />
       <SupplierCard
         stockLog={stockLog}
+        history={history}
         key={activeSupplier.id}
         supplier={activeSupplier}
         locations={locations}
