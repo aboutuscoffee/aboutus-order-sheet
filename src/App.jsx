@@ -485,7 +485,6 @@ export default function App() {
             history={history}
             onCompleteOrder={onCompleteOrder}
             onOpenApp={openApp}
-            onPriceUpdate={(id, v) => onUnitChange(id, 'unit_price', v)}
             onOpenSupplier={(id) => {
               window.location.hash = `#/list/${id}`;
             }}
