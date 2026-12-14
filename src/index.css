@@ -638,7 +638,7 @@ body { background: #eeece8; }
 #osf-app .osf-hist-head { align-items: flex-end; margin: 0 10px; padding: 6px 37px 2px 11px; color: #6d6863; }
 #osf-app .osf-hist-legend { flex: 1; font-size: 11px; }
 #osf-app .osf-ir-half:first-child .osf-num, #osf-app .osf-ir-half + .osf-ir-half .osf-num,
-#osf-app .osf-ir-half:first-child .osf-num::placeholder, #osf-app .osf-num::placeholder { font-size: 8px; }
+#osf-app .osf-ir-half:first-child .osf-num::placeholder, #osf-app .osf-num::placeholder { font-size: 10px; }
 
 /* 納品待ち */
 #osf-app .osf-ir-waiting { display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 999px; background: #e8f0fb; color: #1f55a8; font-size: 11px; line-height: 1.6; }
