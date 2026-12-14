@@ -631,6 +631,5 @@ body { background: #eeece8; }
 
 #osf-app .osf-reset-stock { margin-top: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; color: var(--ink); font-size: 12px; }
 
-/* 発注リストの発注数は13px */
-#osf-app .osf-ol-qty b { font-size: 13px; }
-#osf-app .osf-ol-qty small { font-size: 11px; }
+/* 発注表の「発注」欄の数字は13px */
+#osf-app .osf-ir-half + .osf-ir-half .osf-num, #osf-app .osf-ir-half + .osf-ir-half .osf-num::placeholder { font-size: 13px; }
