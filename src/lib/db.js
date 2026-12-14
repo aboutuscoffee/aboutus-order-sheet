@@ -193,6 +193,15 @@ export async function completeOrder(supplier, orderedItems, note) {
 }
 
 // チェック日になっていた発注先の在庫を空欄に戻す（毎朝の自動実行の取りこぼしを、アプリを開いたときに補う）
+// 発注先ひとつの在庫を手動でリセットする（前日に数え直して発注を見たいとき）
+export async function resetSupplierStock(supplierId) {
+  const { error } = await supabase.rpc('os_reset_supplier_stock', { p_supplier: supplierId });
+  if (error) {
+    // PGRST202 = 関数がまだ作られていない
+    throw new Error(error.code === 'PGRST202' ? 'リセットの準備（SQLの実行）がまだです' : error.message);
+  }
+}
+
 export async function rolloverStock() {
   const { data, error } = await supabase.rpc('os_rollover_stock');
   if (error) throw new Error(error.message);

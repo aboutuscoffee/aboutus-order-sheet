@@ -24,6 +24,7 @@ export default function SupplierCard({
   onChangeLocation,
   onCompleteOrder,
   onRequestOrder,
+  onResetStock,
 }) {
   const [requesting, setRequesting] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -86,6 +87,9 @@ export default function SupplierCard({
           <div className="osf-card-sub">
             {lastOrder ? `前回発注 ${formatShortDate(lastOrder.ordered_at)}${lastOrder.note ? `　${lastOrder.note}` : ''}` : '前回発注 なし'}
           </div>
+          <button type="button" className="osf-reset-stock" onClick={() => onResetStock(supplier)}>
+            在庫をリセット
+          </button>
         </div>
         {hasOrder && (
           <a className="osf-ol-link" href={`#/list/${supplier.id}`}>

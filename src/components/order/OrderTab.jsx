@@ -20,6 +20,7 @@ export default function OrderTab({
   onUnitChange,
   onCompleteOrder,
   onRequestOrder,
+  onResetStock,
   onToggleDelivered,
   onChangeLocation,
   onLocationStockChange,
@@ -91,6 +92,7 @@ export default function OrderTab({
         onChangeLocation={onChangeLocation}
         onCompleteOrder={onCompleteOrder}
         onRequestOrder={onRequestOrder}
+        onResetStock={onResetStock}
       />
     </div>
   );

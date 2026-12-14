@@ -21,6 +21,7 @@ import {
   updateHistoryDelivery,
   completeOrder,
   rolloverStock,
+  resetSupplierStock,
 } from './lib/db';
 import { requestOrder, requestPurchase } from './lib/todo';
 import { parseRoute, clearRoute } from './lib/route';
@@ -182,6 +183,24 @@ export default function App() {
       setItems((prev) => prev.map((it) => (ids.has(it.id) ? { ...it, order_qty: 0, stock_checked: false } : it)));
       setHistory((prev) => [saved, ...prev]);
       showToast('発注済みにしました');
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }, [showToast, askConfirm]);
+
+  const onResetStock = useCallback(async (supplier) => {
+    const ok = await askConfirm(
+      `${supplier.name} の在庫をすべて「未入力」に戻します。\n今の数は前回の在庫として記録します。元には戻せません。`,
+      'リセットする'
+    );
+    if (!ok) return;
+    try {
+      await resetSupplierStock(supplier.id);
+      const [all, log] = await Promise.all([fetchAll(), fetchStockLog()]);
+      setSuppliers(all.suppliers);
+      setItems(all.items);
+      setStockLog(log);
+      showToast('在庫をリセットしました');
     } catch (e) {
       showToast(e.message, true);
     }
@@ -490,6 +509,7 @@ export default function App() {
             onUnitChange={onUnitChange}
             onCompleteOrder={onCompleteOrder}
             onRequestOrder={onRequestOrder}
+            onResetStock={onResetStock}
             onToggleDelivered={onToggleDelivered}
           />
         )}
