@@ -633,3 +633,6 @@ body { background: #eeece8; }
 
 /* 発注表の「発注」欄の数字は13px */
 #osf-app .osf-ir-half + .osf-ir-half .osf-num, #osf-app .osf-ir-half + .osf-ir-half .osf-num::placeholder { font-size: 13px; }
+
+/* 発注表の「在庫」欄の数字は11px */
+#osf-app .osf-ir-half:first-child .osf-num, #osf-app .osf-ir-half:first-child .osf-num::placeholder { font-size: 11px; }
