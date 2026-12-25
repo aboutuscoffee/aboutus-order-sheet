@@ -99,6 +99,19 @@ body { background: #fff; }
 #osf-app .osf-unit-pop { left: auto; right: 0; }
 #osf-app .osf-incoming { margin: 4px 0 2px; font-size: 11px; }
 
+/* 備考（欠品中・送料のため見送り など） */
+#osf-app .osf-ir-memo, #osf-app .osf-ir-memo-add { display: block; max-width: 100%; min-height: 32px; margin: 0; padding: 0; border: none; background: none; text-align: left; font-size: 11.5px; line-height: 1.45; color: var(--warn); overflow-wrap: anywhere; }
+#osf-app .osf-ir-memo small { margin-left: 6px; font-size: 10px; color: var(--ink-soft); }
+#osf-app .osf-ir-memo-add { padding-right: 16px; font-size: 11px; color: var(--ink-soft); }
+#osf-app .osf-memo { margin-bottom: 12px; }
+#osf-app .osf-memo-row { display: flex; gap: 6px; }
+#osf-app .osf-memo-row input { flex: 1; min-width: 0; height: 38px; padding: 0 10px; font-size: 13px; }
+#osf-app .osf-memo-row input::placeholder { font-size: 11px; color: #a09a93; }
+#osf-app .osf-memo-clear { flex-shrink: 0; padding: 0 10px; border: none; background: none; color: var(--ink-soft); font-size: 11.5px; }
+#osf-app .osf-memo-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+#osf-app .osf-memo-presets button { height: 34px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 17px; background: #fff; color: var(--ink); font-size: 11.5px; }
+#osf-app .osf-memo-presets button.on { background: var(--dark); border-color: var(--dark); color: #fff; }
+
 /* 商品名をタップして開いた中 */
 #osf-app .osf-ir-more { margin: 6px 0 4px; padding: 8px 0 4px; border-top: 1px solid var(--line); }
 #osf-app .osf-ir-detail { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }

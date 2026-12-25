@@ -134,8 +134,8 @@ export async function deleteSupplier(id) {
 }
 
 export async function upsertItem(item) {
-  // 前回の在庫・発注数と今の期間の発注数は自動クリア／発注済みが管理する値なので、設定の保存では上書きしない
-  const { cycle_order_qty: _c, prev_stock: _s, prev_order: _o, ...fields } = item;
+  // 備考は発注表の行で書くもの。前回の在庫・発注数と今の期間の発注数は自動クリア／発注済みが管理する値なので、設定の保存では上書きしない
+  const { cycle_order_qty: _c, prev_stock: _s, prev_order: _o, order_memo: _m, order_memo_at: _ma, ...fields } = item;
   const { data, error } = await supabase.from('os_items').upsert(fields).select().single();
   if (error) throw new Error(error.message);
   return data;

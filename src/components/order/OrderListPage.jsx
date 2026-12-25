@@ -83,6 +83,7 @@ function SupplierList({ supplier, items, lastOrder, onCompleteOrder, onOpenApp }
                         </span>
                       )}
                       {arrive && <span className="osf-ol-arrive">届く量 {arrive}</span>}
+                      {it.order_memo && <span className="osf-ol-memo">備考：{it.order_memo}</span>}
                       {it.item_note && <span className="osf-ol-memo">メモ：{it.item_note}</span>}
                     </span>
                     <span className="osf-ol-qty">

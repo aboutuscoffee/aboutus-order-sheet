@@ -18,6 +18,7 @@ export default function OrderTab({
   onResetStock,
   onToggleDelivered,
   onChangeLocation,
+  onMemoSave,
   onLocationStockChange,
 }) {
   const pending = useMemo(() => history.filter((h) => !h.all_delivered), [history]);
@@ -55,6 +56,7 @@ export default function OrderTab({
         onCheckToggle={onCheckToggle}
         onUnitChange={onUnitChange}
         onChangeLocation={onChangeLocation}
+        onMemoSave={onMemoSave}
         onCompleteOrder={onCompleteOrder}
         onRequestOrder={onRequestOrder}
         onResetStock={onResetStock}

@@ -169,6 +169,19 @@ export default function App() {
     updateItemQty(itemId, { stock_checked: checked }).catch((e) => showToast(e.message, true));
   }, [showToast]);
 
+  // 商品ごとの備考（発注しない理由など）。空にすると消える。保存できなかったら元の表示に戻す
+  const onMemoSave = useCallback((itemId, text) => {
+    const item = itemsRef.current?.find((it) => it.id === itemId);
+    if (!item) return;
+    const apply = (fields) => setItems((prev) => prev.map((it) => (it.id === itemId ? { ...it, ...fields } : it)));
+    const fields = { order_memo: text || null, order_memo_at: text ? new Date().toISOString() : null };
+    apply(fields);
+    updateItemQty(itemId, fields).catch((e) => {
+      apply({ order_memo: item.order_memo ?? null, order_memo_at: item.order_memo_at ?? null });
+      showToast(/order_memo/.test(e.message) ? '備考の準備（SQLの実行）がまだです' : e.message, true);
+    });
+  }, [showToast]);
+
   // 発注済みにする: 確認（備考は任意）のうえ、履歴に保存して発注数・確認をリセットする
   const onCompleteOrder = useCallback(async (supplier, supplierItems) => {
     const ordered = supplierItems.filter((it) => (it.order_qty || 0) > 0);
@@ -533,6 +546,7 @@ export default function App() {
             history={history}
             season={season}
             onChangeLocation={onChangeLocation}
+            onMemoSave={onMemoSave}
             onLocationStockChange={onLocationStockChange}
             onQtyChange={onQtyChange}
             onCheckToggle={onCheckToggle}

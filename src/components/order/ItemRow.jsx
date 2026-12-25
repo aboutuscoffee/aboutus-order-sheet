@@ -5,6 +5,7 @@ import { isMultiLocation, stocksByLocation } from '../../lib/stocks';
 import NumInput from './NumInput';
 import UnitPicker from './UnitPicker';
 import LocationEditor from './LocationEditor';
+import OrderMemo, { memoDate } from './OrderMemo';
 
 // 商品1行（一覧のデザイン）。左に商品名と価格・荷姿、右に「在庫 | 発注」の入力欄。
 //  商品名をタップすると、発注の目安・過去の出数・確認チェック・メモ・置き場の編集が開く
@@ -36,8 +37,18 @@ export default function ItemRow({
   onCheckToggle,
   onUnitChange,
   onChangeLocation,
+  onMemoSave,
 }) {
   const [open, setOpen] = useState(false);
+  const [focusMemo, setFocusMemo] = useState(false); // 備考を書くために開いたときは、入力欄にカーソルを置く
+  const toggle = () => {
+    setFocusMemo(false);
+    setOpen((o) => !o);
+  };
+  const openMemo = () => {
+    setFocusMemo(true);
+    setOpen(true);
+  };
   const below = isBelowReorderPoint(item, season);
   const aim = currentReorderPoint(item, season);
   const multi = isMultiLocation(item);
@@ -63,7 +74,7 @@ export default function ItemRow({
   return (
     <div className={'osf-ir' + (below ? ' low' : '')}>
       <div className="osf-ir-line">
-        <button type="button" className="osf-ir-main" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="osf-ir-main" aria-expanded={open} onClick={toggle}>
           <span className="osf-ir-name">
             <span className="osf-ir-nm">{shortName(item)}</span>
             {below && <span className="osf-reorder-badge">要発注</span>}
@@ -94,6 +105,19 @@ export default function ItemRow({
         </div>
       </div>
 
+      {/* 備考は開かなくても見える。要発注なのに発注していない商品には、書くためのボタンを出す */}
+      {!open && item.order_memo && (
+        <button type="button" className="osf-ir-memo" aria-label={`備考を直す：${item.order_memo}`} onClick={openMemo}>
+          {item.order_memo}
+          {item.order_memo_at && <small>{memoDate(item.order_memo_at)}</small>}
+        </button>
+      )}
+      {!open && !item.order_memo && below && !(item.order_qty > 0) && (
+        <button type="button" className="osf-ir-memo-add" onClick={openMemo}>
+          ＋ 備考
+        </button>
+      )}
+
       {incoming != null && (
         <div className="osf-incoming">
           {item.order_qty}{item.order_unit ?? ''}頼むと <b>{incoming}</b> 届きます
@@ -102,6 +126,7 @@ export default function ItemRow({
 
       {open && (
         <div className="osf-ir-more">
+          <OrderMemo item={item} onSave={onMemoSave} autoFocus={focusMemo} />
           <div className="osf-ir-detail">
             <div>
               <div className="osf-ir-aim">{detail}</div>

@@ -22,6 +22,7 @@ export default function SupplierCard({
   onCheckToggle,
   onUnitChange,
   onChangeLocation,
+  onMemoSave,
   onCompleteOrder,
   onRequestOrder,
   onResetStock,
@@ -74,6 +75,7 @@ export default function SupplierCard({
       onCheckToggle={onCheckToggle}
       onUnitChange={onUnitChange}
       onChangeLocation={onChangeLocation}
+      onMemoSave={onMemoSave}
     />
   );
 
