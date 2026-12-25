@@ -34,7 +34,8 @@ import HistoryTab from './components/order/HistoryTab';
 import ProposalsTab from './components/order/ProposalsTab';
 import ConfirmDialog from './components/order/ConfirmDialog';
 import SheetImportDialog from './components/order/SheetImportDialog';
-import { formatShortDate, checkDaysLabel } from './lib/format';
+import SupplierMenu from './components/order/SupplierMenu';
+import { formatShortDate, isBelowReorderPoint } from './lib/format';
 import { resetAndReload } from './lib/reset';
 
 const QTY_SAVE_DELAY = 500;
@@ -49,8 +50,7 @@ const ICONS = {
   clock: svg(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
   note: svg(<><path d="M5 4h14v16H5z" /><path d="M9 9h6M9 13h6" /></>),
   gear: svg(<><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /></>),
-  down: svg(<path d="M12 4v11M7 11l5 5 5-5M5 20h14" />),
-  refresh: svg(<><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v5h-5" /></>),
+  menu: svg(<path d="M3 7h18M3 12h18M3 17h18" />),
 };
 
 export default function App() {
@@ -77,6 +77,8 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [confirmState, setConfirmState] = useState(null);
   const [importing, setImporting] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [titleHidden, setTitleHidden] = useState(false); // 発注先の名前がスクロールで隠れたか
   const [selSupplier, setSelSupplier] = useState(() => {
     try {
       return localStorage.getItem('osf-selected-supplier');
@@ -396,6 +398,18 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  // 発注先の名前が上に隠れたら、代わりに一番上の帯に名前を出す
+  useEffect(() => {
+    const onScroll = () => {
+      const title = document.querySelector('.osf-card-title');
+      const header = document.querySelector('.osf-header');
+      setTitleHidden(!!title && !!header && title.getBoundingClientRect().bottom < header.getBoundingClientRect().bottom);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [activeTab, route, selSupplier]);
+
   const openApp = () => {
     clearRoute();
     setRoute(null);
@@ -442,7 +456,10 @@ export default function App() {
   };
 
   const onSelectSupplier = (id) => {
+    setMenuOpen(false);
+    if (activeTab !== 'order') changeTab('order');
     setSelSupplier(id);
+    window.scrollTo(0, 0);
     try {
       localStorage.setItem('osf-selected-supplier', id);
     } catch {
@@ -450,33 +467,49 @@ export default function App() {
     }
   };
   const activeSupplier = suppliers.find((s) => s.id === selSupplier) ?? suppliers[0];
+  const itemsWithPending = withPending(items, history, stockLog);
+  const menuSuppliers = suppliers.map((s) => {
+    const own = itemsWithPending.filter((it) => it.supplier_id === s.id);
+    return {
+      id: s.id,
+      name: s.name,
+      below: own.filter((it) => isBelowReorderPoint(it, season)).length,
+      ordering: own.filter((it) => (it.order_qty || 0) > 0).length,
+    };
+  });
+  const showsBrand = !isList && activeTab === 'order';
 
   return (
     <div id="osf-app">
-      {activeSupplier && !isList && (
-        <div className="osf-topbar">
-          {activeSupplier.name}　在庫チェック日 {checkDaysLabel(activeSupplier.check_days) || '未設定'}
-        </div>
-      )}
       <header className="osf-header">
-        <button className="osf-refresh" aria-label="キャッシュをクリア" title="キャッシュをクリアして開き直す" onClick={onClearCache}>
-          {ICONS.refresh}
-        </button>
-        <div>
-          <div className="osf-brand">ABOUT US COFFEE</div>
-          <h1>{isList ? '発注リスト' : NAV.find((n) => n.key === activeTab).label}</h1>
-        </div>
-        {!isList && activeTab === 'order' && sheetSettings.sheet_id && (
-          <button className="osf-imp" aria-label="シート取込" title="シート取込" onClick={() => setImporting(true)}>
-            {ICONS.down}
-            <span>シート取込</span>
+        {!isList && (
+          <button type="button" className="osf-menu-btn" aria-label="発注先を選ぶ・メニュー" aria-haspopup="dialog" onClick={() => setMenuOpen(true)}>
+            {ICONS.menu}
           </button>
+        )}
+        {showsBrand ? (
+          <h1 className={titleHidden ? '' : 'brand'}>{titleHidden && activeSupplier ? activeSupplier.name : 'ABOUT US'}</h1>
+        ) : (
+          <h1>{isList ? '発注リスト' : NAV.find((n) => n.key === activeTab).label}</h1>
         )}
       </header>
 
+      {menuOpen && (
+        <SupplierMenu
+          suppliers={menuSuppliers}
+          activeId={activeTab === 'order' ? activeSupplier?.id : null}
+          onSelect={onSelectSupplier}
+          onClose={() => setMenuOpen(false)}
+          season={season}
+          onChangeSeason={onChangeSeason}
+          onImport={sheetSettings.sheet_id ? () => { setMenuOpen(false); setImporting(true); } : null}
+          onRefresh={() => { setMenuOpen(false); onClearCache(); }}
+        />
+      )}
+
       {toast && <div className={'osf-toast' + (toast.isError ? ' err' : '')}>{toast.text}</div>}
 
-      <main className={'osf-body' + (isList ? ' osf-body-list' : '')}>
+      <main className={'osf-body' + (isList ? ' osf-body-list' : activeTab === 'order' ? ' osf-body-order' : '')}>
         {isList && (
           <OrderListPage
             supplierId={route.supplierId}
@@ -495,12 +528,10 @@ export default function App() {
             stockLog={stockLog}
             suppliers={suppliers}
             selectedSupplierId={selSupplier}
-            onSelectSupplier={onSelectSupplier}
-            items={withPending(items, history, stockLog)}
+            items={itemsWithPending}
             locations={locations}
             history={history}
             season={season}
-            onChangeSeason={onChangeSeason}
             onChangeLocation={onChangeLocation}
             onLocationStockChange={onLocationStockChange}
             onQtyChange={onQtyChange}

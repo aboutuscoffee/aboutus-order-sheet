@@ -1,22 +1,22 @@
 import { useState } from 'react';
 import { formatShortDate } from '../../lib/format';
 
-// 納品待ち。発注ごとに折りたたみ（最初は閉じていて、見出しに「あと何品」を出す）
+// 納品待ち。ふだんは細い帯1行で、押すと発注ごとの一覧が開く（1件だけならすぐ中身まで見せる）
 export default function PendingDeliveries({ entries, onToggleDelivered }) {
   const [openIds, setOpenIds] = useState({});
-  const [allOpen, setAllOpen] = useState(false);
+  const [shown, setShown] = useState(false);
   if (entries.length === 0) return null;
 
-  const isOpen = (id) => (id in openIds ? openIds[id] : allOpen);
+  const isOpen = (id) => (id in openIds ? openIds[id] : entries.length === 1);
   const toggle = (id) => setOpenIds((prev) => ({ ...prev, [id]: !isOpen(id) }));
 
   return (
     <div className="osf-pending">
-      <button type="button" className="osf-pending-title" onClick={() => { setAllOpen((v) => !v); setOpenIds({}); }}>
-        <span>納品待ち（{entries.length}件）</span>
-        <span className="osf-pending-all">{allOpen ? 'すべて閉じる' : 'すべて開く'}</span>
+      <button type="button" className="osf-pending-title" aria-expanded={shown} onClick={() => setShown((v) => !v)}>
+        <span>納品待ち {entries.length}件</span>
+        <span className="osf-pending-all">{shown ? '閉じる' : '見る'}</span>
       </button>
-      {entries.map((entry) => {
+      {shown && entries.map((entry) => {
         const open = isOpen(entry.id);
         const rest = entry.items.filter((it) => !it.delivered).length;
         return (

@@ -6,9 +6,9 @@ import NumInput from './NumInput';
 import UnitPicker from './UnitPicker';
 import LocationEditor from './LocationEditor';
 
-// 商品1行（デザイン案A5）。発注先別・置き場別の両方でこの同じ見た目を使う。
-//  上段: 商品名・要発注バッジ・補足（価格/荷姿/目安）・確認チェック。名前をタップすると、メモ・置き場の編集が開く
-//  下段: 「在庫 | 発注」の左右2つ。数字は直接入力、単位は在庫・発注それぞれに選べる
+// 商品1行（一覧のデザイン）。左に商品名と価格・荷姿、右に「在庫 | 発注」の入力欄。
+//  商品名をタップすると、発注の目安・過去の出数・確認チェック・メモ・置き場の編集が開く
+//  数字は直接入力。在庫の単位はタップで選べる
 // mode='supplier'（発注先別）: 置き場が複数ある商品の在庫は合計の表示のみ
 // mode='location'（置き場別）: locationId の置き場の在庫を入力する
 // グループの中では見出しにグループ名が出ているので、商品名はグループ名の部分を省く
@@ -25,6 +25,7 @@ function shortName(item) {
 
 export default function ItemRow({
   item,
+  historyDates,
   historyCells,
   mode,
   locationId,
@@ -53,46 +54,29 @@ export default function ItemRow({
   const sub = [
     item.unit_price > 0 ? yen(item.unit_price) : null,
     item.unit,
-    aim != null ? `目安 ${aim}` : null,
-    perOrder ? `1${item.order_unit || '発注'}＝${perOrder}` : null,
   ]
     .filter(Boolean)
     .join(' ・ ');
 
+  const detail = [aim != null ? `目安 ${aim}` : '目安 なし', perOrder ? `1${item.order_unit || '発注'}＝${perOrder}` : null].filter(Boolean).join(' ・ ');
+
   return (
     <div className={'osf-ir' + (below ? ' low' : '')}>
-      <div className="osf-ir-top">
-        <div className="osf-ir-main" onClick={() => setOpen((o) => !o)}>
-          <div className="osf-ir-name">
+      <div className="osf-ir-line">
+        <button type="button" className="osf-ir-main" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <span className="osf-ir-name">
             <span className="osf-ir-nm">{shortName(item)}</span>
             {below && <span className="osf-reorder-badge">要発注</span>}
-            {usage != null && !historyCells && (
-              <span className="osf-usage" title={`前回の在庫 ${item.prev_stock} + 発注 ${item.prev_order || 0} − 今回の在庫 ${item.stock_qty}`}>
-                出数 {usage}
-              </span>
-            )}
-            <span className="osf-ir-caret">{open ? '▴' : '▾'}</span>
-          </div>
-          <div className="osf-ir-sub">{sub}</div>
+            {item.stock_checked && <span className="osf-ir-checked" role="img" aria-label="確認済み">✓</span>}
+          </span>
+          {sub && <span className="osf-ir-sub">{sub}</span>}
           {item.pending_qty > 0 && (
-            <div className="osf-ir-waiting">
+            <span className="osf-ir-waiting">
               納品待ち {item.pending_qty}{item.pending_unit}（{item.pending_dates}発注）
-            </div>
+            </span>
           )}
-        </div>
-        {historyCells && <HistoryCells item={item} cells={historyCells} />}
-        <input
-          className="osf-check-input"
-          type="checkbox"
-          aria-label={`${item.name}の在庫を確認した`}
-          checked={!!item.stock_checked}
-          onChange={(e) => onCheckToggle(item.id, e.target.checked)}
-        />
-      </div>
-
-      <div className="osf-ir-split">
+        </button>
         <div className="osf-ir-half">
-          <small>在庫</small>
           <NumInput
             value={stockValue}
             placeholder="未入力"
@@ -103,28 +87,38 @@ export default function ItemRow({
           />
           <UnitPicker label="在庫" value={item.stock_unit} onChange={(u) => onUnitChange(item.id, 'stock_unit', u)} />
         </div>
-        <div className={'osf-ir-half'}>
-          <small>発注</small>
+        <div className={'osf-ir-half order' + ((item.order_qty || 0) > 0 ? ' has' : '')}>
           <NumInput value={item.order_qty} ariaLabel={`${item.name}の発注数`} onCommit={(t) => onQtyChange(item.id, 'order_qty', t)} />
           {/* 発注の単位は固定（設定タブで決める）。最低ロットをわかりやすくするため、行では変えられない */}
           <span className="osf-unit-fixed" title="発注の単位（設定タブで変更）">{item.order_unit || '—'}</span>
         </div>
       </div>
 
-      {(incoming != null || approx) && (
+      {incoming != null && (
         <div className="osf-incoming">
-          {approx && <span>在庫 {item.stock_qty}{item.stock_unit ?? ''} ≒ {approx}</span>}
-          {approx && incoming != null && '　・　'}
-          {incoming != null && (
-            <span>
-              {item.order_qty}{item.order_unit ?? ''}頼むと <b>{incoming}</b> 届きます
-            </span>
-          )}
+          {item.order_qty}{item.order_unit ?? ''}頼むと <b>{incoming}</b> 届きます
         </div>
       )}
 
       {open && (
         <div className="osf-ir-more">
+          <div className="osf-ir-detail">
+            <div>
+              <div className="osf-ir-aim">{detail}</div>
+              {approx && <div className="osf-ir-aim">在庫 {item.stock_qty}{item.stock_unit ?? ''} ≒ {approx}</div>}
+              {historyCells && <HistoryCells item={item} dates={historyDates} cells={historyCells} />}
+            </div>
+            <label className="osf-ir-check">
+              <input
+                className="osf-check-input"
+                type="checkbox"
+                aria-label={`${item.name}の在庫を確認した`}
+                checked={!!item.stock_checked}
+                onChange={(e) => onCheckToggle(item.id, e.target.checked)}
+              />
+              <span>確認</span>
+            </label>
+          </div>
           {multi && (
             <div className="osf-stock-breakdown">
               合計 {item.stock_qty ?? '未入力'}（

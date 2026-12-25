@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { yen, formatShortDate } from '../../lib/format';
+import { yen, formatShortDate, checkDaysLabel } from '../../lib/format';
 import RequestDialog from './RequestDialog';
 import ItemRow from './ItemRow';
-import { HistoryHead } from './HistoryCells';
+import { SEASONS } from '../../lib/constants';
 import { buildStockHistory } from '../../lib/stockHistory';
 import { GroupedRows, GroupHeader, useCollapsedSections } from './ItemGroups';
 import { idsOf } from '../../lib/stocks';
@@ -63,6 +63,7 @@ export default function SupplierCard({
     <ItemRow
       key={it.id}
       item={it}
+      historyDates={stockHistory?.dates}
       historyCells={stockHistory?.byItem[it.id]}
       mode="location"
       locationId={locationId}
@@ -82,30 +83,35 @@ export default function SupplierCard({
         <div className="osf-card-headmain">
           <h2 className="osf-card-title">{supplier.name}</h2>
           <div className="osf-card-sub">
-            {[supplier.note, threshold != null ? `送料無料 ${yen(threshold)}〜` : null].filter(Boolean).join(' ・ ')}
+            {[
+              supplier.note,
+              checkDaysLabel(supplier.check_days) ? `在庫チェック日 ${checkDaysLabel(supplier.check_days)}` : null,
+              threshold != null ? `送料無料 ${yen(threshold)}〜` : null,
+              SEASONS.find((s) => s.key === season)?.label,
+            ].filter(Boolean).join(' ・ ')}
           </div>
           <div className="osf-card-sub">
             {lastOrder ? `前回発注 ${formatShortDate(lastOrder.ordered_at)}${lastOrder.note ? `　${lastOrder.note}` : ''}` : '前回発注 なし'}
           </div>
+        </div>
+        <div className="osf-card-links">
+          {hasOrder && (
+            <a className="osf-ol-link" href={`#/list/${supplier.id}`}>
+              発注リスト ›
+            </a>
+          )}
           <button type="button" className="osf-reset-stock" onClick={() => onResetStock(supplier)}>
             在庫をリセット
           </button>
         </div>
-        {hasOrder && (
-          <a className="osf-ol-link" href={`#/list/${supplier.id}`}>
-            発注リスト ›
-          </a>
-        )}
       </div>
-
-      {stockHistory && <HistoryHead dates={stockHistory.dates} />}
 
       <div className="osf-rows">
         {sections.map((sec) => {
           const open = !collapsed[`${supplier.id}|${sec.id}`];
           return (
             <div key={sec.id}>
-              <GroupHeader group={{ name: sec.name, items: sec.items }} expanded={open} onToggle={() => toggleSection(`${supplier.id}|${sec.id}`)} />
+              <GroupHeader columns group={{ name: sec.name, items: sec.items }} expanded={open} onToggle={() => toggleSection(`${supplier.id}|${sec.id}`)} />
               {open && (
                 <GroupedRows items={sec.items} cardId={`supplier:${supplier.id}|${sec.id}`} season={season} renderRow={renderRowIn(sec.locationId)} />
               )}
@@ -121,10 +127,9 @@ export default function SupplierCard({
           </div>
         )}
         <div className="osf-sum-l">
-          <small>発注合計</small>
-          <b>{yen(subtotal)}</b>
+          <b aria-label={`発注合計 ${yen(subtotal)}`}>{yen(subtotal)}</b>
           {threshold != null && (
-            <span className={'osf-sum-ship' + (reached ? ' reached' : '')}>{reached ? '送料無料 達成' : `送料無料まで あと ${yen(threshold - subtotal)}`}</span>
+            <span className={'osf-sum-ship' + (reached ? ' reached' : '')}>{reached ? '送料無料 達成' : `送料無料まで ${yen(threshold - subtotal)}`}</span>
           )}
         </div>
         <button type="button" className="osf-btn-sub" disabled={!hasOrder} onClick={() => setRequesting(true)}>

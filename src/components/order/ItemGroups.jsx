@@ -46,16 +46,23 @@ export function splitByGroup(items) {
 
 // 折りたたんでいても発注する商品を見落とさないよう、見出しに「発注する品数」を青い丸の数字で出す
 // （要発注の表示は、開いた中の商品の枠にだけ出す）
-export function GroupHeader({ group, expanded, onToggle }) {
+// columns: 置き場の見出しのとき、開いていれば右側に「在庫」「発注」の列の名前を出す
+export function GroupHeader({ group, expanded, onToggle, columns }) {
   const ordering = group.items.filter((it) => (it.order_qty || 0) > 0).length;
   return (
-    <button type="button" className="osf-group-head" onClick={onToggle} aria-expanded={expanded}>
+    <button type="button" className={'osf-group-head' + (columns ? ' place' : '')} onClick={onToggle} aria-expanded={expanded}>
       <span className="osf-group-caret">{expanded ? '−' : '＋'}</span>
       <span className="osf-group-name">{group.name}</span>
       <span className="osf-group-count">{group.items.length}品</span>
       {ordering > 0 && (
         <span className="osf-group-ordering" title={`発注 ${ordering}品`} aria-label={`発注 ${ordering}品`}>
           {ordering}
+        </span>
+      )}
+      {columns && expanded && (
+        <span className="osf-group-cols" aria-hidden="true">
+          <span>在庫</span>
+          <span>発注</span>
         </span>
       )}
     </button>
