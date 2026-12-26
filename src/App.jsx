@@ -26,7 +26,7 @@ import {
 import { requestOrder, requestPurchase } from './lib/todo';
 import { parseRoute, clearRoute } from './lib/route';
 import OrderListPage from './components/order/OrderListPage';
-import { redistribute, stocksByLocation, sumStocks } from './lib/stocks';
+import { groupByLocation, redistribute, stocksByLocation, sumStocks } from './lib/stocks';
 import OrderTab from './components/order/OrderTab';
 import { withPending } from './lib/pending';
 import SettingsTab from './components/order/SettingsTab';
@@ -82,6 +82,14 @@ export default function App() {
   const [selSupplier, setSelSupplier] = useState(() => {
     try {
       return localStorage.getItem('osf-selected-supplier');
+    } catch {
+      return null;
+    }
+  });
+  // 置き場ごとの表示で選んでいる置き場。null なら発注先ごとの表示
+  const [selPlace, setSelPlace] = useState(() => {
+    try {
+      return localStorage.getItem('osf-selected-place') || null;
     } catch {
       return null;
     }
@@ -421,7 +429,7 @@ export default function App() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [activeTab, route, selSupplier]);
+  }, [activeTab, route, selSupplier, selPlace]);
 
   const openApp = () => {
     clearRoute();
@@ -468,7 +476,23 @@ export default function App() {
     if (ok) resetAndReload();
   };
 
+  const choosePlace = (id) => {
+    setSelPlace(id);
+    try {
+      if (id) localStorage.setItem('osf-selected-place', id);
+      else localStorage.removeItem('osf-selected-place');
+    } catch {
+      // 記憶できなくても切り替えは動くので無視する
+    }
+  };
+  const onSelectPlace = (id) => {
+    setMenuOpen(false);
+    if (activeTab !== 'order') changeTab('order');
+    choosePlace(id);
+    window.scrollTo(0, 0);
+  };
   const onSelectSupplier = (id) => {
+    choosePlace(null);
     setMenuOpen(false);
     if (activeTab !== 'order') changeTab('order');
     setSelSupplier(id);
@@ -481,27 +505,29 @@ export default function App() {
   };
   const activeSupplier = suppliers.find((s) => s.id === selSupplier) ?? suppliers[0];
   const itemsWithPending = withPending(items, history, stockLog);
-  const menuSuppliers = suppliers.map((s) => {
-    const own = itemsWithPending.filter((it) => it.supplier_id === s.id);
-    return {
-      id: s.id,
-      name: s.name,
-      below: own.filter((it) => isBelowReorderPoint(it, season)).length,
-      ordering: own.filter((it) => (it.order_qty || 0) > 0).length,
-    };
+  const places = groupByLocation(itemsWithPending, locations);
+  const activePlace = places.find((p) => p.id === selPlace) ?? null;
+  const menuEntry = (id, name, own) => ({
+    id,
+    name,
+    below: own.filter((it) => isBelowReorderPoint(it, season)).length,
+    ordering: own.filter((it) => (it.order_qty || 0) > 0).length,
   });
+  const menuSuppliers = suppliers.map((s) => menuEntry(s.id, s.name, itemsWithPending.filter((it) => it.supplier_id === s.id)));
+  const menuPlaces = places.map((p) => menuEntry(p.id, p.name, p.items));
+  const shownName = activePlace?.name ?? activeSupplier?.name;
   const showsBrand = !isList && activeTab === 'order';
 
   return (
     <div id="osf-app">
       <header className="osf-header">
         {!isList && (
-          <button type="button" className="osf-menu-btn" aria-label="発注先を選ぶ・メニュー" aria-haspopup="dialog" onClick={() => setMenuOpen(true)}>
+          <button type="button" className="osf-menu-btn" aria-label="発注先・置き場を選ぶ" aria-haspopup="dialog" onClick={() => setMenuOpen(true)}>
             {ICONS.menu}
           </button>
         )}
         {showsBrand ? (
-          <h1 className={titleHidden ? '' : 'brand'}>{titleHidden && activeSupplier ? activeSupplier.name : 'ABOUT US'}</h1>
+          <h1 className={titleHidden ? '' : 'brand'}>{titleHidden && shownName ? shownName : 'ABOUT US'}</h1>
         ) : (
           <h1>{isList ? '発注リスト' : NAV.find((n) => n.key === activeTab).label}</h1>
         )}
@@ -510,8 +536,11 @@ export default function App() {
       {menuOpen && (
         <SupplierMenu
           suppliers={menuSuppliers}
-          activeId={activeTab === 'order' ? activeSupplier?.id : null}
+          places={menuPlaces}
+          activeId={activeTab === 'order' && !activePlace ? activeSupplier?.id : null}
+          activePlaceId={activeTab === 'order' ? activePlace?.id : null}
           onSelect={onSelectSupplier}
+          onSelectPlace={onSelectPlace}
           onClose={() => setMenuOpen(false)}
           season={season}
           onChangeSeason={onChangeSeason}
@@ -541,6 +570,7 @@ export default function App() {
             stockLog={stockLog}
             suppliers={suppliers}
             selectedSupplierId={selSupplier}
+            place={activePlace}
             items={itemsWithPending}
             locations={locations}
             history={history}

@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
 import SupplierCard from './SupplierCard';
+import LocationCard from './LocationCard';
 import PendingDeliveries from './PendingDeliveries';
 
 export default function OrderTab({
   stockLog,
   suppliers,
   selectedSupplierId,
+  place, // 置き場を選んでいるときだけ入る（なければ発注先の画面）
   items,
   locations,
   history,
@@ -42,6 +44,23 @@ export default function OrderTab({
     <div>
       <PendingDeliveries entries={pending} onToggleDelivered={onToggleDelivered} />
 
+      {place ? (
+        <LocationCard
+          key={place.id}
+          place={place}
+          suppliers={suppliers}
+          locations={locations}
+          stockLog={stockLog}
+          history={history}
+          season={season}
+          onQtyChange={onQtyChange}
+          onLocationStockChange={onLocationStockChange}
+          onCheckToggle={onCheckToggle}
+          onUnitChange={onUnitChange}
+          onChangeLocation={onChangeLocation}
+          onMemoSave={onMemoSave}
+        />
+      ) : (
       <SupplierCard
         stockLog={stockLog}
         history={history}
@@ -61,6 +80,7 @@ export default function OrderTab({
         onRequestOrder={onRequestOrder}
         onResetStock={onResetStock}
       />
+      )}
     </div>
   );
 }

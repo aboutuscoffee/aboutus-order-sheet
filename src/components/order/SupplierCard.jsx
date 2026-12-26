@@ -5,7 +5,7 @@ import ItemRow from './ItemRow';
 import { SEASONS } from '../../lib/constants';
 import { buildStockHistory } from '../../lib/stockHistory';
 import { GroupedRows, GroupHeader, useCollapsedSections } from './ItemGroups';
-import { idsOf } from '../../lib/stocks';
+import { groupByLocation } from '../../lib/stocks';
 
 // 発注先ごとのカード。商品行の下に「合計・送料無料ライン・お願い・発注済み」のバーがつく
 // （カードが画面に見えている間は、バーは下のタブの上に固定される）
@@ -53,12 +53,7 @@ export default function SupplierCard({
 
   // 置き場ごとにまとめる。置き場が複数ある商品は、それぞれの置き場に出る（在庫は置き場ごとに入力）
   const [collapsed, toggleSection] = useCollapsedSections();
-  const sections = useMemo(() => {
-    const known = new Set(locations.map((l) => l.id));
-    const list = locations.map((l) => ({ id: l.id, name: l.name, locationId: l.id, items: items.filter((it) => idsOf(it).includes(l.id)) }));
-    list.push({ id: 'none', name: '置き場未設定', locationId: undefined, items: items.filter((it) => !idsOf(it).some((id) => known.has(id))) });
-    return list.filter((s) => s.items.length > 0);
-  }, [locations, items]);
+  const sections = useMemo(() => groupByLocation(items, locations), [locations, items]);
 
   const renderRowIn = (locationId) => (it) => (
     <ItemRow

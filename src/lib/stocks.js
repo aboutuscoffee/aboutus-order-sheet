@@ -46,3 +46,11 @@ export function redistribute(item, patch) {
   map[newIds[0]] = round(map[newIds[0]] + removed + orphan);
   return { location_stocks: map, stock_qty: sumStocks(map) };
 }
+
+// 商品を置き場ごとにまとめる。置き場が複数ある商品は、それぞれの置き場に出る。商品のない置き場は省く
+export function groupByLocation(items, locations) {
+  const known = new Set(locations.map((l) => l.id));
+  const list = locations.map((l) => ({ id: l.id, name: l.name, locationId: l.id, items: items.filter((it) => idsOf(it).includes(l.id)) }));
+  list.push({ id: 'none', name: '置き場未設定', locationId: undefined, items: items.filter((it) => !idsOf(it).some((id) => known.has(id))) });
+  return list.filter((s) => s.items.length > 0);
+}

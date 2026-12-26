@@ -44,6 +44,7 @@ body { background: #fff; }
 #osf-app .osf-menu-season { display: grid; grid-template-columns: 1fr 1fr; margin: 6px 20px 20px; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
 #osf-app .osf-menu-season button { height: 40px; border: none; background: #fff; color: var(--ink); font-size: 12.5px; }
 #osf-app .osf-menu-season button.active { background: var(--dark); color: #fff; }
+#osf-app .osf-menu-kind { margin: 2px 20px 10px; }
 #osf-app .osf-menu-foot { border-top: 1px solid var(--line); padding-top: 6px; }
 #osf-app .osf-menu-foot button { display: block; width: 100%; min-height: 44px; padding: 0 20px; border: none; background: none; color: var(--ink); font-size: 12.5px; text-align: left; }
 
