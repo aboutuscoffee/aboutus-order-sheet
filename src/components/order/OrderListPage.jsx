@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { yen, arrivalLabel, formatShortDate } from '../../lib/format';
+import { yen, arrivalLabel, formatShortDate, monthDay } from '../../lib/format';
 
 // 発注リスト: 発注する人が「何を・いくつ頼めばいいか」を一目で見るためのページ。
 // Todoのお願いのリンクから、この発注先のページに直接開く。中身は発注表の「発注数」をそのまま映す。
@@ -79,7 +79,7 @@ function SupplierList({ supplier, items, lastOrder, onCompleteOrder, onOpenApp }
                         <span className="osf-ol-stock">
                           在庫 {it.stock_qty ?? it.prev_stock}
                           {it.stock_unit || ''}
-                          {it.stock_qty == null && '（前回）'}
+                          {it.stock_qty == null ? '（前回）' : it.stock_counted_at ? `（${monthDay(it.stock_counted_at)}）` : ''}
                         </span>
                       )}
                       {arrive && <span className="osf-ol-arrive">届く量 {arrive}</span>}

@@ -26,7 +26,7 @@ import {
 import { requestOrder, requestPurchase } from './lib/todo';
 import { parseRoute, clearRoute } from './lib/route';
 import OrderListPage from './components/order/OrderListPage';
-import { groupByLocation, redistribute, stocksByLocation, sumStocks } from './lib/stocks';
+import { countedStocks, groupByLocation, redistribute, sumStocks } from './lib/stocks';
 import OrderTab from './components/order/OrderTab';
 import { withPending } from './lib/pending';
 import SettingsTab from './components/order/SettingsTab';
@@ -139,11 +139,13 @@ export default function App() {
   const onQtyChange = useCallback((itemId, field, value) => {
     // 在庫は空欄（未入力）にできる。発注数は空欄なら0
     const num = value === '' ? (field === 'stock_qty' ? null : 0) : Math.max(0, Number(value));
-    setItems((prev) => prev.map((it) => (it.id === itemId ? { ...it, [field]: num } : it)));
+    // 在庫を入れたら、数えた日時も一緒に残す（画面の「✓ 12/29」）
+    const fields = field === 'stock_qty' ? { stock_qty: num, stock_counted_at: num == null ? null : new Date().toISOString() } : { [field]: num };
+    setItems((prev) => prev.map((it) => (it.id === itemId ? { ...it, ...fields } : it)));
 
     clearTimeout(saveTimers.current[itemId + field]);
     saveTimers.current[itemId + field] = setTimeout(() => {
-      updateItemQty(itemId, { [field]: num }).catch((e) => showToast(e.message, true));
+      updateItemQty(itemId, fields).catch((e) => showToast(e.message, true));
     }, QTY_SAVE_DELAY);
   }, [showToast]);
 
@@ -161,20 +163,21 @@ export default function App() {
   const onLocationStockChange = useCallback((itemId, locationId, value) => {
     const item = itemsRef.current?.find((it) => it.id === itemId);
     if (!item) return;
-    const num = value === '' ? 0 : Math.max(0, Number(value));
-    const map = { ...stocksByLocation(item), [locationId]: num };
-    const full = { location_stocks: map, stock_qty: sumStocks(map) };
+    // 空欄にしたら「この置き場はまだ数えていない」に戻す。どこも数えていなければ在庫そのものを空欄にする
+    const map = { ...countedStocks(item), [locationId]: Math.max(0, Number(value)) };
+    if (value === '') delete map[locationId];
+    const counted = Object.keys(map).length > 0;
+    const full = {
+      location_stocks: map,
+      stock_qty: counted ? sumStocks(map) : null,
+      stock_counted_at: counted ? new Date().toISOString() : null,
+    };
     setItems((prev) => prev.map((it) => (it.id === itemId ? { ...it, ...full } : it)));
 
     clearTimeout(saveTimers.current[`${itemId}:locstock`]);
     saveTimers.current[`${itemId}:locstock`] = setTimeout(() => {
       updateItemQty(itemId, full).catch((e) => showToast(e.message, true));
     }, QTY_SAVE_DELAY);
-  }, [showToast]);
-
-  const onCheckToggle = useCallback((itemId, checked) => {
-    setItems((prev) => prev.map((it) => (it.id === itemId ? { ...it, stock_checked: checked } : it)));
-    updateItemQty(itemId, { stock_checked: checked }).catch((e) => showToast(e.message, true));
   }, [showToast]);
 
   // 商品ごとの備考（発注しない理由など）。空にすると消える。保存できなかったら元の表示に戻す
@@ -190,12 +193,12 @@ export default function App() {
     });
   }, [showToast]);
 
-  // 発注済みにする: 確認（備考は任意）のうえ、履歴に保存して発注数・確認をリセットする
+  // 発注済みにする: 確認（備考は任意）のうえ、履歴に保存して発注数をリセットする
   const onCompleteOrder = useCallback(async (supplier, supplierItems) => {
     const ordered = supplierItems.filter((it) => (it.order_qty || 0) > 0);
     if (ordered.length === 0) return;
     const answer = await askConfirm(
-      `${supplier.name} を発注済みにします。履歴に保存し、発注数と「確認」をリセットします。`,
+      `${supplier.name} を発注済みにします。履歴に保存し、発注数をリセットします。`,
       '発注済みにする',
       { withInput: true, inputOptional: true, inputPlaceholder: '備考（任意）' }
     );
@@ -263,6 +266,7 @@ export default function App() {
       await updateItemQty(u.id, {
         stock_qty: u.stock_qty,
         sheet_stock: u.sheet_stock,
+        stock_counted_at: u.stock_counted_at,
         ...(u.location_stocks ? { location_stocks: u.location_stocks } : {}),
       });
     }
@@ -579,7 +583,6 @@ export default function App() {
             onMemoSave={onMemoSave}
             onLocationStockChange={onLocationStockChange}
             onQtyChange={onQtyChange}
-            onCheckToggle={onCheckToggle}
             onUnitChange={onUnitChange}
             onCompleteOrder={onCompleteOrder}
             onRequestOrder={onRequestOrder}

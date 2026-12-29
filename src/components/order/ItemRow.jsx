@@ -1,14 +1,14 @@
 import HistoryCells from './HistoryCells';
 import { useState } from 'react';
-import { yen, isBelowReorderPoint, currentReorderPoint, usageOf, arrivalLabel, stockApprox } from '../../lib/format';
-import { isMultiLocation, stocksByLocation } from '../../lib/stocks';
+import { yen, isBelowReorderPoint, currentReorderPoint, usageOf, arrivalLabel, stockApprox, monthDay } from '../../lib/format';
+import { countedStocks, isCounted, isMultiLocation, stockAt } from '../../lib/stocks';
 import NumInput from './NumInput';
 import UnitPicker from './UnitPicker';
 import LocationEditor from './LocationEditor';
-import OrderMemo, { memoDate } from './OrderMemo';
+import OrderMemo from './OrderMemo';
 
 // 商品1行（一覧のデザイン）。左に商品名と価格・荷姿、右に「在庫 | 発注」の入力欄。
-//  商品名をタップすると、発注の目安・過去の出数・確認チェック・メモ・置き場の編集が開く
+//  商品名をタップすると、発注の目安・過去の出数・メモ・置き場の編集が開く
 //  数字は直接入力。在庫の単位はタップで選べる
 // mode='supplier'（発注先別）: 置き場が複数ある商品の在庫は合計の表示のみ
 // mode='location'（置き場別）: locationId の置き場の在庫を入力する
@@ -34,7 +34,6 @@ export default function ItemRow({
   season,
   onQtyChange,
   onLocationStockChange,
-  onCheckToggle,
   onUnitChange,
   onChangeLocation,
   onMemoSave,
@@ -52,8 +51,11 @@ export default function ItemRow({
   const below = isBelowReorderPoint(item, season);
   const aim = currentReorderPoint(item, season);
   const multi = isMultiLocation(item);
-  const perLocation = multi && mode === 'location' && locationId ? stocksByLocation(item) : null;
-  const stockValue = perLocation ? (item.stock_qty == null ? null : perLocation[locationId] ?? 0) : item.stock_qty;
+  const perLocation = multi && mode === 'location' && !!locationId;
+  const stockValue = perLocation ? stockAt(item, locationId) : item.stock_qty;
+  const counted = isCounted(item, perLocation ? locationId : undefined);
+  // まだ数えていないときに、欄に薄く出す前回の在庫（置き場が複数ある商品は、置き場ごとの前回がないので出さない）
+  const prev = !counted && !multi && item.prev_stock != null ? item.prev_stock : null;
   const usage = usageOf(item);
   // 発注1単位で届く量（例: 1発注＝8,000枚＝8箱）。みんなが「頼んだらどれくらい来るか」を把握するための表示
   const perOrder = arrivalLabel(item, 1);
@@ -74,23 +76,34 @@ export default function ItemRow({
   return (
     <div className={'osf-ir' + (below ? ' low' : '')}>
       <div className="osf-ir-line">
+        <div className="osf-ir-left">
         <button type="button" className="osf-ir-main" aria-expanded={open} onClick={toggle}>
           <span className="osf-ir-name">
             <span className="osf-ir-nm">{shortName(item)}</span>
             {below && <span className="osf-reorder-badge">要発注</span>}
-            {item.stock_checked && <span className="osf-ir-checked" role="img" aria-label="確認済み">✓</span>}
           </span>
-          {sub && <span className="osf-ir-sub">{sub}</span>}
+          {(counted || (sub && prev == null)) && (
+            <span className="osf-ir-sub">
+              {counted && <span className="osf-ir-counted">✓{item.stock_counted_at ? ` ${monthDay(item.stock_counted_at)}` : ' 済'}</span>}
+              {sub}
+            </span>
+          )}
           {item.pending_qty > 0 && (
             <span className="osf-ir-waiting">
               納品待ち {item.pending_qty}{item.pending_unit}（{item.pending_dates}発注）
             </span>
           )}
         </button>
-        <div className="osf-ir-half">
+          {prev != null && (
+            <button type="button" className="osf-ir-same" aria-label={`${item.name}の在庫を前回と同じ${prev}にする`} onClick={() => onQtyChange(item.id, 'stock_qty', String(prev))}>
+              前回と同じ
+            </button>
+          )}
+        </div>
+        <div className={'osf-ir-half' + (counted ? '' : ' todo')}>
           <NumInput
             value={stockValue}
-            placeholder="未入力"
+            placeholder={prev != null ? `前回 ${prev}` : 'まだ'}
             ariaLabel={`${item.name}の在庫`}
             disabled={stockLocked}
             title={stockLocked ? '置き場が複数あるので、置き場別の表示で置き場ごとに入力します（これは合計）' : undefined}
@@ -109,7 +122,7 @@ export default function ItemRow({
       {!open && item.order_memo && (
         <button type="button" className="osf-ir-memo" aria-label={`備考を直す：${item.order_memo}`} onClick={openMemo}>
           {item.order_memo}
-          {item.order_memo_at && <small>{memoDate(item.order_memo_at)}</small>}
+          {item.order_memo_at && <small>{monthDay(item.order_memo_at)}</small>}
         </button>
       )}
       {!open && !item.order_memo && below && !(item.order_qty > 0) && (
@@ -129,25 +142,15 @@ export default function ItemRow({
           <OrderMemo item={item} onSave={onMemoSave} autoFocus={focusMemo} />
           <div className="osf-ir-detail">
             <div>
-              <div className="osf-ir-aim">{detail}</div>
+              <div className="osf-ir-aim">{prev != null && sub ? `${sub} ・ ` : ''}{detail}</div>
               {approx && <div className="osf-ir-aim">在庫 {item.stock_qty}{item.stock_unit ?? ''} ≒ {approx}</div>}
               {historyCells && <HistoryCells item={item} dates={historyDates} cells={historyCells} />}
             </div>
-            <label className="osf-ir-check">
-              <input
-                className="osf-check-input"
-                type="checkbox"
-                aria-label={`${item.name}の在庫を確認した`}
-                checked={!!item.stock_checked}
-                onChange={(e) => onCheckToggle(item.id, e.target.checked)}
-              />
-              <span>確認</span>
-            </label>
           </div>
           {multi && (
             <div className="osf-stock-breakdown">
               合計 {item.stock_qty ?? '未入力'}（
-              {Object.entries(stocksByLocation(item))
+              {Object.entries(countedStocks(item))
                 .map(([id, qty]) => `${locationNames[id] ?? '?'} ${qty}`)
                 .join(' / ')}
               ）

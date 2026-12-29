@@ -7,6 +7,11 @@ export function formatShortDate(iso) {
   return d.toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
+// 「12/25」の形
+export function monthDay(iso) {
+  return iso ? new Date(iso).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }) : '';
+}
+
 // 今の季節（off=閑散期 / busy=繁忙期）に合う発注目安。繁忙期の値が空なら閑散期の値を使う
 export function currentReorderPoint(item, season) {
   if (season === 'busy' && item.reorder_point_busy != null) return item.reorder_point_busy;

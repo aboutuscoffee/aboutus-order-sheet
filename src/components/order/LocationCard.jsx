@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import ItemRow from './ItemRow';
+import CountBar from './CountBar';
+import { useUncounted } from './useUncounted';
 import { buildStockHistory } from '../../lib/stockHistory';
 import { GroupedRows, GroupHeader, useCollapsedSections } from './ItemGroups';
 
@@ -15,27 +17,29 @@ export default function LocationCard({ place, suppliers, locations, stockLog = [
         .map((sec) => ({ ...sec, past: buildStockHistory(stockLog, sec.supplier.id, sec.items, history) })),
     [suppliers, place.items, stockLog, history],
   );
-  const checked = place.items.filter((it) => it.stock_checked).length;
+  const countRows = useMemo(() => place.items.map((item) => ({ item, locationId: place.locationId })), [place.items, place.locationId]);
+  const count = useUncounted(countRows);
 
   return (
     <section className="osf-card">
       <div className="osf-card-head">
         <div className="osf-card-headmain">
           <h2 className="osf-card-title">{place.name}</h2>
-          <div className="osf-card-sub">
-            {place.items.length}品 ・ 確認済み {checked}品
-          </div>
         </div>
       </div>
+      <CountBar count={count} />
       <div className="osf-rows">
-        {sections.map(({ supplier, items, past }) => {
+        {sections.map(({ supplier, items: all, past }) => {
+          const items = count.visible(all, place.locationId);
+          if (items.length === 0) return null;
           const key = `place:${place.id}|${supplier.id}`;
-          const open = !collapsed[key];
+          const open = count.filtering || !collapsed[key];
           return (
             <div key={supplier.id}>
               <GroupHeader columns group={{ name: supplier.name, items }} expanded={open} onToggle={() => toggleSection(key)} />
               {open && (
                 <GroupedRows
+                  openAll={count.filtering}
                   items={items}
                   cardId={key}
                   season={season}

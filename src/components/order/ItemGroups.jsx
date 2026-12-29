@@ -70,7 +70,8 @@ export function GroupHeader({ group, expanded, onToggle, columns }) {
 }
 
 // 商品行（renderRow）を、グループなし→グループごと（見出し＋開いているときだけ中身）の順に並べる
-export function GroupedRows({ items, cardId, season, renderRow }) {
+// openAll: 「まだの商品だけ」のとき、閉じたグループの中の数え残しも見えるように全部開く
+export function GroupedRows({ items, cardId, season, renderRow, openAll }) {
   const [expanded, toggle] = useExpandedGroups();
   const { plain, groups } = splitByGroup(items);
   return (
@@ -78,7 +79,7 @@ export function GroupedRows({ items, cardId, season, renderRow }) {
       {plain.map(renderRow)}
       {groups.map((g) => {
         const id = `${cardId}|${g.name}`;
-        const open = !!expanded[id];
+        const open = openAll || !!expanded[id];
         return (
           <div key={id}>
             <GroupHeader group={g} expanded={open} onToggle={() => toggle(id)} season={season} />

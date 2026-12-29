@@ -86,7 +86,18 @@ body { background: #fff; }
 #osf-app .osf-ir-nm { white-space: normal; overflow-wrap: anywhere; }
 #osf-app .osf-ir-sub { font-size: 11px; line-height: 1.45; }
 #osf-app .osf-rows .osf-reorder-badge { margin-left: 6px; padding: 0 5px; border: none; background: var(--warn); color: #fff; font-size: 10px; line-height: 1.6; vertical-align: 1px; }
-#osf-app .osf-ir-checked { margin-left: 5px; font-size: 11px; color: var(--ink-soft); }
+/* 数えた／まだ */
+#osf-app .osf-ir-counted { margin-right: 7px; color: #3f6b4a; }
+#osf-app .osf-ir-half.todo { background: #fff; box-shadow: inset 0 0 0 1px var(--line-strong); }
+#osf-app .osf-ir-half.todo:focus-within { box-shadow: 0 0 0 1.5px var(--dark); }
+#osf-app .osf-ir-same { display: inline-block; height: 30px; margin: 2px 0 2px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 15px; background: #fff; color: var(--ink); font-size: 11px; }
+#osf-app .osf-ir-left:has(.osf-ir-same) .osf-ir-main { min-height: 26px; }
+#osf-app .osf-ir-left .osf-ir-main { width: 100%; }
+#osf-app .osf-count { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 4px 14px 0 18px; font-size: 12.5px; }
+#osf-app .osf-count b { font-size: 17px; }
+#osf-app .osf-count small { color: var(--ink-soft); font-size: 11px; }
+#osf-app .osf-count button { height: 36px; padding: 0 13px; border: 1px solid var(--line-strong); border-radius: 18px; background: #fff; color: var(--ink); font-size: 11.5px; }
+#osf-app .osf-count button.on { background: var(--dark); border-color: var(--dark); color: #fff; }
 #osf-app .osf-ir-waiting { margin-top: 2px; font-size: 10px; }
 #osf-app .osf-ir-half { height: 40px; padding: 0 8px; gap: 3px; border: none; border-radius: 8px; background: var(--field); }
 #osf-app .osf-ir-half:focus-within { background: #fff; box-shadow: 0 0 0 1.5px var(--dark); }
@@ -125,7 +136,6 @@ body { background: #fff; }
 #osf-app .osf-hist .up { color: #a23b24; }
 #osf-app .osf-hist .dn { color: #1f55a8; }
 #osf-app .osf-hist i { margin-left: 2px; font-style: normal; font-size: 8px; }
-#osf-app .osf-ir-check { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 48px; min-height: 48px; font-size: 11px; color: var(--ink-soft); cursor: pointer; }
 #osf-app .osf-item-memo, #osf-app .osf-stock-breakdown, #osf-app .osf-loc-chip { font-size: 11px; }
 
 /* ---- 合計のバー ---- */

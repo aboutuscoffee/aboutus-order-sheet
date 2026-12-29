@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { yen, formatShortDate, checkDaysLabel } from '../../lib/format';
 import RequestDialog from './RequestDialog';
 import ItemRow from './ItemRow';
+import CountBar from './CountBar';
+import { useUncounted } from './useUncounted';
 import { SEASONS } from '../../lib/constants';
 import { buildStockHistory } from '../../lib/stockHistory';
 import { GroupedRows, GroupHeader, useCollapsedSections } from './ItemGroups';
@@ -19,7 +21,6 @@ export default function SupplierCard({
   season,
   onQtyChange,
   onLocationStockChange,
-  onCheckToggle,
   onUnitChange,
   onChangeLocation,
   onMemoSave,
@@ -54,6 +55,8 @@ export default function SupplierCard({
   // 置き場ごとにまとめる。置き場が複数ある商品は、それぞれの置き場に出る（在庫は置き場ごとに入力）
   const [collapsed, toggleSection] = useCollapsedSections();
   const sections = useMemo(() => groupByLocation(items, locations), [locations, items]);
+  const countRows = useMemo(() => sections.flatMap((sec) => sec.items.map((item) => ({ item, locationId: sec.locationId }))), [sections]);
+  const count = useUncounted(countRows);
 
   const renderRowIn = (locationId) => (it) => (
     <ItemRow
@@ -67,7 +70,6 @@ export default function SupplierCard({
       season={season}
       onQtyChange={onQtyChange}
       onLocationStockChange={onLocationStockChange}
-      onCheckToggle={onCheckToggle}
       onUnitChange={onUnitChange}
       onChangeLocation={onChangeLocation}
       onMemoSave={onMemoSave}
@@ -103,14 +105,18 @@ export default function SupplierCard({
         </div>
       </div>
 
+      <CountBar count={count} />
+
       <div className="osf-rows">
         {sections.map((sec) => {
-          const open = !collapsed[`${supplier.id}|${sec.id}`];
+          const shown = count.visible(sec.items, sec.locationId);
+          if (shown.length === 0) return null;
+          const open = count.filtering || !collapsed[`${supplier.id}|${sec.id}`];
           return (
             <div key={sec.id}>
-              <GroupHeader columns group={{ name: sec.name, items: sec.items }} expanded={open} onToggle={() => toggleSection(`${supplier.id}|${sec.id}`)} />
+              <GroupHeader columns group={{ name: sec.name, items: shown }} expanded={open} onToggle={() => toggleSection(`${supplier.id}|${sec.id}`)} />
               {open && (
-                <GroupedRows items={sec.items} cardId={`supplier:${supplier.id}|${sec.id}`} season={season} renderRow={renderRowIn(sec.locationId)} />
+                <GroupedRows openAll={count.filtering} items={shown} cardId={`supplier:${supplier.id}|${sec.id}`} season={season} renderRow={renderRowIn(sec.locationId)} />
               )}
             </div>
           );

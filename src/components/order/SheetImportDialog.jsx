@@ -3,14 +3,23 @@ import { fetchSheetStocks } from '../../lib/sheetImport';
 import { fetchInactiveSheetKeys } from '../../lib/db';
 import { idsOf, isMultiLocation } from '../../lib/stocks';
 
-// 「11/8」のような日付が、今日から何日前か。未来の日付は前年のものとして数える
-function ageInDays(md) {
+// 「11/8」のような日付を日付にする。未来の日付は前年のものとして数える
+function sheetDate(md) {
   const m = (md ?? '').match(/^(\d{1,2})\/(\d{1,2})$/);
   if (!m) return null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   let d = new Date(today.getFullYear(), Number(m[1]) - 1, Number(m[2]));
   if (d.getTime() > today.getTime() + 7 * 86400000) d = new Date(today.getFullYear() - 1, Number(m[1]) - 1, Number(m[2]));
+  return d;
+}
+
+// 今日から何日前か
+function ageInDays(md) {
+  const d = sheetDate(md);
+  if (!d) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
   return Math.round((today.getTime() - d.getTime()) / 86400000);
 }
 
@@ -76,6 +85,7 @@ export default function SheetImportDialog({ sheetId, lastImport, items, supplier
           id: c.item.id,
           stock_qty: c.sheetValue,
           sheet_stock: c.sheetValue,
+          stock_counted_at: sheetDate(c.asOf)?.toISOString() ?? null, // シートの列の日付を、数えた日とする
           // 置き場が複数ある商品は、シートの合計をメインの置き場に入れ、他の置き場は0にする
           ...(c.multi ? { location_stocks: Object.fromEntries(idsOf(c.item).map((id, i) => [id, i === 0 ? c.sheetValue : 0])) } : {}),
         })),

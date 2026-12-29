@@ -13,7 +13,6 @@ export default function OrderTab({
   history,
   season,
   onQtyChange,
-  onCheckToggle,
   onUnitChange,
   onCompleteOrder,
   onRequestOrder,
@@ -55,7 +54,6 @@ export default function OrderTab({
           season={season}
           onQtyChange={onQtyChange}
           onLocationStockChange={onLocationStockChange}
-          onCheckToggle={onCheckToggle}
           onUnitChange={onUnitChange}
           onChangeLocation={onChangeLocation}
           onMemoSave={onMemoSave}
@@ -72,7 +70,6 @@ export default function OrderTab({
         season={season}
         onQtyChange={onQtyChange}
         onLocationStockChange={onLocationStockChange}
-        onCheckToggle={onCheckToggle}
         onUnitChange={onUnitChange}
         onChangeLocation={onChangeLocation}
         onMemoSave={onMemoSave}

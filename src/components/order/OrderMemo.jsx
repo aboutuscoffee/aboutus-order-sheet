@@ -3,11 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 // よく使う備考。押すとすぐ保存される
 const PRESETS = ['欠品中', '送料のため見送り', '次回まとめて発注'];
 
-// 「12/25」の形。書いた日がわかると、古い備考に気づける
-export function memoDate(iso) {
-  return iso ? new Date(iso).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }) : '';
-}
-
 // 商品ごとの備考の入力欄。欄から離れたとき（またはEnter）に保存する
 export default function OrderMemo({ item, onSave, autoFocus }) {
   const saved = item.order_memo ?? '';
